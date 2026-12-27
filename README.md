@@ -1,0 +1,116 @@
+# Tire Chemicals and Coho Salmon at Washington Highway Crossings
+
+[![tests](https://github.com/shaerlimtiaco/wa-tire-runoff-coho/actions/workflows/tests.yml/badge.svg)](https://github.com/shaerlimtiaco/wa-tire-runoff-coho/actions/workflows/tests.yml)
+
+**Where do busy state highways cross small streams that coho salmon use?**
+
+When it rains, dust from tire wear washes off roads into streams. A chemical in that dust, **6PPD-quinone**, kills coho salmon at very low concentrations. It was identified in 2020 by researchers at the University of Washington and Washington State University. The damage is worst where heavy traffic drains into **small** urban streams, because there's little water to dilute the runoff. The Washington Department of Ecology lists protecting small streams and coho habitat as a priority.
+
+This project finds every place where 31 Washington state highways cross a coho stream. It gives each crossing its traffic and the size of the stream at that point. Then it ranks the small coho streams under the heaviest traffic, the places where stormwater treatment would likely help most.
+
+It builds on two earlier projects: [wa-highway-lrs](https://github.com/shaerlimtiaco/wa-highway-lrs) (highway segments by milepost) and [wa-highway-emissions](https://github.com/shaerlimtiaco/wa-highway-emissions) (traffic and truck counts per segment).
+
+## Key findings
+
+- **435 highway–coho stream crossings** on 1,586 miles of state highway. 329 of them are on streams where WDFW has **documented** coho.
+- **49 documented crossings carry 100,000+ vehicles a day**, and 11 of those are spawning streams.
+- **Stream size changes the picture.** Ranking by traffic alone puts big rivers like the Puyallup, Duwamish and Snohomish at the top, but big rivers dilute runoff heavily. Ranking small streams (under 10 sq mi of drainage area) by traffic leaves only 6 of the original top 15 in place.
+- **The top small-stream crossings** are urban creeks under I-5, I-405, I-90 and SR 167: Wapato Creek (216,000 vehicles a day, 5.9 sq mi), West Hylebos Creek, North Creek, Juanita Creek (a spawning stream), Black River, McAleer Creek, Sunset Creek, Coal Creek, and a cluster of small streams under SR 167 in the Kent valley.
+
+## Method
+
+1. **Look at the data first** (`coho_explore.py`). WDFW's Statewide Washington Integrated Fish Distribution (SWIFD) has a coho layer of 11,887 stream lines. Each line records how coho use the stream (spawning, rearing, presence) and how that's known (documented, modeled, presumed, historic, and others).
+2. **Find the crossings** (`coho_crossings.py`):
+   - Build each highway as a line from WSDOT's route points, one every 0.01 mile. Where the mileposts jump, the line is broken so no fake road is drawn across a gap.
+   - Intersect the highway lines with the coho stream lines, in Washington State Plane South (EPSG:2927, feet).
+   - Give each crossing the milepost (ARM) of the nearest point on the same route.
+   - Merge duplicates where one stream crosses the same road twice within 0.05 mile, keeping the strongest use.
+
+   Result: 486 raw hits became 435 crossings. The median distance to a route point is 14 ft (max 41 ft).
+3. **Add traffic** (`coho_traffic.py`):
+   - Match each crossing to its highway segment by milepost to get traffic, truck counts and speed.
+   - Group the evidence into three tiers: documented now, modeled or presumed, and historic only.
+   - Only documented crossings are ranked, so nothing reaches the top on a guess.
+4. **Add stream size** (`coho_streamsize.py`):
+   - Find the national stream ID (an NHDPlus COMID) for each crossing with USGS's Network-Linked Data Index (NLDI).
+   - Get the total upstream drainage area from NHDPlus (`TotDASqKm`). For 31 streams with no NHDPlus record, download the upstream basin outline from NLDI and measure it in an equal-area projection.
+   - Check every match before trusting it (see below).
+
+## How the matches were checked
+
+WDFW maps streams at 1:24,000, and NHDPlus version 2 at 1:100,000, so some small creeks in WDFW's data don't exist in NHDPlus. A crossing on one of those creeks gets matched to the nearest stream that *is* mapped, which can be a big river. So:
+
+- **Size check.** It flags a "Creek" draining 200+ sq mi, or a "River" draining under 5. Six creeks were flagged; for example, Swam Creek was matched to the Puyallup River at 986 sq mi.
+- **Slough check.** Delta channels like Union, Steamboat and Ebey sloughs carry diluted river water, so their small drainage area is misleading. Seven were flagged.
+- **Name check.** It compares WDFW's stream name with NHDPlus's.
+  - 232 matched.
+  - 11 were different, for example Berwick Creek → Newaukum River.
+  - 122 crossings had no NHDPlus name, and 70 had no WDFW name, so those can't be checked by name.
+
+Flagged crossings and mismatched names are kept out of the ranking.
+
+## What I caught along the way
+
+- **A ranking that answered the wrong question.** Traffic alone put big rivers at the top. Adding stream size fixed it.
+- **A ratio that exploded.** At first I ranked by vehicles ÷ drainage area. Dividing by a tiny area magnifies any error in it: 0.4 vs. 0.8 sq mi doubles the score. Ranking by traffic *within* the small-stream group is steadier.
+- **A false alarm I checked before "fixing."** Juanita Creek's 0.52 sq mi looked too small, since it's Kirkland's largest basin. But I-405 crosses it about 700 m from its mapped source, so very little land drains to that point. The value was right.
+- **A service that changed.** My first drainage-area lookup returned "404 Not Found" for every stream: the NLDI characteristics endpoint described in a USGS blog post isn't in the current API. The script reported "0 of 435" instead of crashing. A diagnostic script (`nldi_check.py`) showed the raw answers, and I switched to NHDPlus's own drainage area field.
+- **An invisible space.** NHDPlus stores some missing names as a single space, so the name check read them as "different names." Stripping spaces moved 17 crossings from "different" to "unnamed."
+- **A crash with no crossings.** The tests found that a route with no coho streams would crash instead of returning an empty list.
+
+## Limits (read before quoting the results)
+
+- **A crossing is a stand-in for runoff.** Roads also drain to streams through storm pipes and outfalls away from the crossings. This project doesn't use WSDOT's stormwater outfall data.
+- **Urban drainage is bigger than the natural watershed.** Storm pipes carry runoff across watershed lines, so the real area draining to a city creek can be larger than NHDPlus shows.
+- **Many matches can't be checked by name.** Over half the small-stream top 15 are unnamed in one dataset or the other.
+- **Distribution categories are WDFW's labels.** I treated Documented, Artificial – Documented and Transported – Documented as current evidence, but I haven't confirmed WDFW's exact definitions.
+- **Traffic is a proxy for tire wear.** Braking, speed, grade and truck share also matter; truck counts are included in the outputs for that reason.
+- **No measurements of 6PPD-quinone were used.** This is a screening map of where to look, not a finding of where fish are dying.
+
+## Tests
+
+`pytest -v` runs 21 tests on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
+
+- Breaking road lines at milepost gaps
+- Finding crossings, and finding none where a stream passes through a gap
+- Merging split streams and keeping the strongest use
+- Taking mileposts only from the crossing's own route
+- Matching traffic to segments
+- Evidence tiers
+- Size, slough and name checks, including the blank-space case
+- Reading USGS answers
+- Basin area in an equal-area projection
+- The final ranking
+
+I broke each of 14 rules on purpose to confirm a test fails. One broken rule (own-route mileposts) slipped through at first, so I rewrote that test until it caught it.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `coho_explore.py` | Lists WDFW's fish layers and the coho layer's fields |
+| `coho_crossings.py` | Finds highway–coho stream crossings and their mileposts |
+| `coho_traffic.py` | Adds traffic and evidence tiers; ranks by traffic |
+| `coho_streamsize.py` | Adds drainage area and checks; ranks small streams |
+| `nldi_check.py` | Diagnostic: prints raw USGS NLDI answers for one crossing |
+| `tests/test_coho.py` | Automated tests |
+| `outputs/` | Results as CSV files |
+
+## Run it
+
+```
+pip install -r requirements.txt
+python coho_crossings.py
+python coho_traffic.py
+python coho_streamsize.py
+pytest -v
+```
+
+The scripts expect `wa-highway-lrs` and `wa-highway-emissions` in folders next to this one. Downloads are cached in `data/`, which isn't committed. The first run takes a while; later runs are fast.
+
+## Data sources
+
+- WDFW and NWIFC: Statewide Washington Integrated Fish Distribution (SWIFD), coho layer
+- WSDOT: AllStateRoutePoints; traffic and truck counts through wa-highway-emissions
+- USGS: Network-Linked Data Index (NLDI) and NHDPlus version 2 flowline attributes
+- Background: Washington Department of Ecology, WDFW and USGS 6PPD-quinone pages; University of Washington (2020)

@@ -87,8 +87,7 @@ def main():
     busy = top[top["aadt"] >= 100_000]
     print(f"Documented coho crossings with 100,000+ vehicles a day: {len(busy)} "
           f"({(busy['use'] == 'Spawning').sum()} of them spawning streams)")
-    print(f"Vehicles a day passing over documented coho streams, summed over all crossings: "
-          f"{top['aadt'].sum():,.0f}\n")
+    print()
 
     by_route = (top.groupby("rid")
                    .agg(crossings=("arm", "size"), median_aadt=("aadt", "median"),

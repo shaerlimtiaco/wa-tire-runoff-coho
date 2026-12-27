@@ -120,6 +120,9 @@ def find_crossings(route_lines, streams):
             rows.append({"rid": p["rid"], "llid": s["LLID"], "stream": s["LLID_STRM_NAME"],
                          "distribution": s["DISTTYPE_DESC"], "use": s["USETYPE_DESC"],
                          "phs_priority": s["PHS_Priority_Ind"], "geometry": pt})
+    if not rows:   # no crossings at all: return an empty table with the right columns
+        cols = ["rid", "llid", "stream", "distribution", "use", "phs_priority"]
+        return gpd.GeoDataFrame(pd.DataFrame(columns=cols), geometry=gpd.GeoSeries([], crs=WORK_CRS))
     return gpd.GeoDataFrame(rows, geometry="geometry", crs=WORK_CRS)
 
 
@@ -140,6 +143,8 @@ def merge_duplicates(crossings, same_mi=SAME_CROSSING_MI):
     same route several times in a few feet. Keep one crossing per stream, route
     and spot. If the pieces disagree, keep the strongest evidence of coho use."""
     rank = {"Spawning": 3, "Rearing": 2, "Migration": 1}
+    if crossings.empty:
+        return crossings
     c = crossings.copy()
     c["use_rank"] = c["use"].map(rank).fillna(0)
     c = c.sort_values(["rid", "llid", "arm"])
