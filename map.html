@@ -86,10 +86,22 @@ function routeName(rid) {
 function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
 const map = L.map("map", { preferCanvas: true }).setView([47.4, -122.2], 8);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  subdomains: "abcd", maxZoom: 19,
-}).addTo(map);
+// Basemaps that need no API key. Light gray is the default so the circles stand out;
+// satellite is handy for checking where a crossing really is.
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+const basemaps = {
+  "Light gray": L.layerGroup([
+    L.tileLayer(ESRI + "Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community", maxNativeZoom: 16, maxZoom: 19 }),
+    L.tileLayer(ESRI + "Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxNativeZoom: 16, maxZoom: 19 }),
+  ]),
+  "Streets (OpenStreetMap)": L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }),
+  "Satellite": L.tileLayer(ESRI + "World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    attribution: "Esri, Maxar, Earthstar Geographics, and the GIS user community", maxZoom: 19 }),
+};
+basemaps["Light gray"].addTo(map);
+L.control.layers(basemaps, null, { position: "topright", collapsed: true }).addTo(map);
 
 const layers = {};
 for (const k in GROUPS) layers[k] = L.layerGroup();
