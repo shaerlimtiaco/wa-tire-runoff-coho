@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coho Streams Under Busy Washington Highways</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2933; }
+  .wrap { display: flex; height: 100%; }
+  #map { flex: 1; min-height: 300px; }
+  aside { width: 360px; overflow-y: auto; padding: 18px 18px 24px; border-left: 1px solid #e3e7eb; background: #fbfcfd; }
+  h1 { font-size: 19px; line-height: 1.25; margin: 0 0 6px; color: #1f3a5f; }
+  .sub { font-size: 13.5px; line-height: 1.45; color: #47525e; margin: 0 0 14px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #5b6773; margin: 18px 0 8px; }
+  .legend label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin: 5px 0; cursor: pointer; }
+  .legend .count { margin-left: auto; color: #6b7680; font-variant-numeric: tabular-nums; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; flex: none; border: 1.5px solid; }
+  .note { font-size: 12.5px; color: #5b6773; line-height: 1.45; }
+  ol { padding-left: 22px; margin: 0; font-size: 13.5px; }
+  ol li { margin: 4px 0; cursor: pointer; line-height: 1.35; }
+  ol li:hover { color: #b4232c; }
+  ol .meta { color: #6b7680; font-size: 12.5px; }
+  .links a { display: inline-block; margin: 10px 12px 0 0; font-size: 13.5px; color: #1f3a5f; }
+  .popup b { color: #1f3a5f; }
+  .popup table { border-collapse: collapse; margin-top: 4px; font-size: 12.5px; }
+  .popup td { padding: 1px 8px 1px 0; vertical-align: top; }
+  .popup td:first-child { color: #6b7680; white-space: nowrap; }
+  #status { font-size: 13px; color: #b4232c; }
+  @media (max-width: 760px) {
+    .wrap { flex-direction: column-reverse; }
+    aside { width: 100%; max-height: 45%; border-left: none; border-top: 1px solid #e3e7eb; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="map" role="region" aria-label="Map of highway crossings of coho salmon streams"></div>
+  <aside>
+    <h1>Coho streams under busy Washington highways</h1>
+    <p class="sub">Tire-wear runoff (6PPD-quinone) kills coho salmon, and it's worst where heavy traffic drains into <em>small</em> streams with little water to dilute it. Each circle is a place where a state highway crosses a coho stream; bigger circles carry more vehicles a day.</p>
+    <div id="status"></div>
+
+    <h2>Show</h2>
+    <div class="legend" id="legend"></div>
+    <p class="note">"Needs review" means the stream's name or size didn't match between WDFW's fish data and the national stream dataset, so it's left out of the ranking.</p>
+
+    <h2>Top 15: small streams, heaviest traffic</h2>
+    <ol id="top"></ol>
+
+    <div class="links">
+      <a href="https://github.com/shaerlimtiaco/wa-tire-runoff-coho">Method, limits and code</a>
+      <a href="https://shaerlimtiaco.github.io">Portfolio</a>
+    </div>
+    <p class="note" style="margin-top:12px">Data: WDFW/NWIFC SWIFD (coho), WSDOT route points and traffic, USGS NLDI and NHDPlus. A screening map of where to look, not a measurement of 6PPD-quinone.</p>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script>
+const DATA = "outputs/coho_crossings_streamsize.csv";
+
+const GROUPS = {
+  priority: { label: "Small documented coho stream (under 10 sq mi)", fill: "#c0392b", line: "#7f1d1d", on: true },
+  larger:   { label: "Larger documented coho stream", fill: "#3b6ea5", line: "#1f3a5f", on: true },
+  review:   { label: "Needs review (name or size mismatch)", fill: "#e0a43a", line: "#8a5a00", on: true },
+  weaker:   { label: "Coho modeled, presumed or historic", fill: "#ffffff", line: "#8a96a3", on: false },
+};
+
+function groupOf(r) {
+  if (r.evidence !== "Documented now") return "weaker";
+  if (r.size_check !== "ok" || r.name_status === "different names") return "review";
+  return r.area_mi2 < 10 ? "priority" : "larger";
+}
+
+function radius(aadt) { return 3 + Math.sqrt((aadt || 0) / 1000) * 0.9; }
+function fmt(n, d = 0) { return n == null || isNaN(n) ? "–" : Number(n).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d }); }
+function routeName(rid) {
+  const n = parseInt(rid, 10);
+  const interstate = { 5: "I-5", 90: "I-90", 405: "I-405" };
+  const us = { 2: "US 2", 12: "US 12", 97: "US 97", 101: "US 101", 395: "US 395" };
+  return interstate[n] || us[n] || "SR " + n;
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+const map = L.map("map", { preferCanvas: true }).setView([47.4, -122.2], 8);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  subdomains: "abcd", maxZoom: 19,
+}).addTo(map);
+
+const layers = {};
+for (const k in GROUPS) layers[k] = L.layerGroup();
+
+function popup(r) {
+  const rows = [
+    ["Highway", `${routeName(r.rid)}, milepost ${fmt(r.arm, 2)}`],
+    ["Vehicles a day", fmt(r.aadt)],
+    ["Trucks a day", fmt(r.truck_aadt)],
+    ["Coho use", esc(r.use)],
+    ["How we know", esc(r.distribution)],
+    ["Drainage area", `${fmt(r.area_mi2, 2)} sq mi`],
+    ["Name check", esc(r.name_status) + (r.nhd_name && r.nhd_name.trim() ? ` (NHDPlus: ${esc(r.nhd_name)})` : "")],
+  ];
+  if (r.size_check && r.size_check !== "ok") rows.push(["Size check", esc(r.size_check)]);
+  return `<div class="popup"><b>${esc(r.stream)}</b><table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table></div>`;
+}
+
+function buildLegend(counts) {
+  const el = document.getElementById("legend");
+  el.innerHTML = "";
+  for (const [k, g] of Object.entries(GROUPS)) {
+    const id = "chk-" + k;
+    el.insertAdjacentHTML("beforeend",
+      `<label for="${id}"><input type="checkbox" id="${id}" ${g.on ? "checked" : ""}>
+       <span class="dot" style="background:${g.fill};border-color:${g.line}"></span>${g.label}
+       <span class="count">${counts[k] || 0}</span></label>`);
+    document.getElementById(id).addEventListener("change", e => {
+      e.target.checked ? layers[k].addTo(map) : map.removeLayer(layers[k]);
+    });
+    if (g.on) layers[k].addTo(map);
+  }
+}
+
+Papa.parse(DATA, {
+  download: true, header: true, dynamicTyping: true, skipEmptyLines: true,
+  complete: res => {
+    const rows = res.data.filter(r => isFinite(r.lat) && isFinite(r.lon));
+    if (!rows.length) { document.getElementById("status").textContent = "Couldn't load the crossings data."; return; }
+    const counts = {};
+    const markers = new Map();
+    rows.sort((a, b) => (a.aadt || 0) - (b.aadt || 0));   // draw big circles last, on top
+    for (const r of rows) {
+      r.rid = String(r.rid).padStart(3, "0");
+      const k = groupOf(r);
+      counts[k] = (counts[k] || 0) + 1;
+      const g = GROUPS[k];
+      const m = L.circleMarker([r.lat, r.lon], {
+        radius: radius(r.aadt), color: g.line, weight: 1.2, fillColor: g.fill,
+        fillOpacity: k === "weaker" ? 0.6 : 0.75,
+      }).bindPopup(popup(r));
+      m.addTo(layers[k]);
+      markers.set(r, m);
+    }
+    buildLegend(counts);
+
+    const useRank = { Spawning: 3, Rearing: 2, Presence: 1 };
+    const top = rows.filter(r => groupOf(r) === "priority")
+      .sort((a, b) => (b.aadt - a.aadt) || ((useRank[b.use] || 0) - (useRank[a.use] || 0)))
+      .slice(0, 15);
+    const ol = document.getElementById("top");
+    for (const r of top) {
+      const li = document.createElement("li");
+      li.innerHTML = `${esc(r.stream)}<br><span class="meta">${routeName(r.rid)} · ${fmt(r.aadt)} vehicles/day · ${fmt(r.area_mi2, 1)} sq mi · ${esc(r.use)}</span>`;
+      li.addEventListener("click", () => { map.setView([r.lat, r.lon], 14); markers.get(r).openPopup(); });
+      ol.appendChild(li);
+    }
+    const shown = rows.filter(r => GROUPS[groupOf(r)].on);
+    map.fitBounds(L.latLngBounds(shown.map(r => [r.lat, r.lon])).pad(0.05));
+  },
+  error: () => { document.getElementById("status").textContent = "Couldn't load the crossings data."; },
+});
+</script>
+</body>
+</html>
