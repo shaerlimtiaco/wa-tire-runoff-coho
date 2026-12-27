@@ -17,6 +17,22 @@ It builds on two earlier projects: [wa-highway-lrs](https://github.com/shaerlimt
 - **Stream size changes the picture.** Ranking by traffic alone puts big rivers like the Puyallup, Duwamish and Snohomish at the top, but big rivers dilute runoff heavily. Ranking small streams (under 10 sq mi of drainage area) by traffic leaves only 6 of the original top 15 in place.
 - **The top small-stream crossings** are urban creeks under I-5, I-405, I-90 and SR 167: Wapato Creek (216,000 vehicles a day, 5.9 sq mi), West Hylebos Creek, North Creek, Juanita Creek (a spawning stream), Black River, McAleer Creek, Sunset Creek, Coal Creek, and a cluster of small streams under SR 167 in the Kent valley.
 
+## Fix both at once: crossings that are also salmon-blocking culverts
+
+WSDOT is under a court order (the culvert injunction) to replace culverts that block salmon. When a culvert is replaced, coho can reach the stream again. If the crossing also carries heavy traffic, the reopened stream gets tire-wear runoff, and the construction project is the cheapest moment to add stormwater treatment too.
+
+`coho_barriers.py` matches the crossings to the 363 barriers from my [fish-passage](https://github.com/shaerlimtiaco/fish-passage) project (King and Pierce counties only). A match needs the same route, mileposts within 0.10 mile and locations within 200 m. Then the WDFW stream IDs are compared to grade confidence.
+
+- **52 crossings are also barriers** (52 different barriers). 32 are confirmed by the same stream ID, 16 are likely (the barrier has no stream ID), and 4 need review (different stream IDs).
+- **42 of the 52 are on the injunction list.**
+- **23 are small documented coho streams under traffic.** Most are "in design," the window when runoff treatment could still be added. Examples:
+  - SR 167 over Spring Brook Creek (105,000 vehicles a day)
+  - SR 512 (84,000)
+  - Soderman Creek under I-90, a spawning stream
+  - A cluster of spawning streams under SR 18
+- **Three are already under construction contract:** Juanita Creek (I-405), Sunset Creek and Lewis Creek (I-90). Those are worth checking to see whether the projects include runoff treatment.
+- **Some of the busiest small streams, like Wapato and West Hylebos creeks under I-5, aren't barrier sites.** Runoff treatment there would have to be its own project.
+
 ## Method
 
 1. **Look at the data first** (`coho_explore.py`). WDFW's Statewide Washington Integrated Fish Distribution (SWIFD) has a coho layer of 11,887 stream lines. Each line records how coho use the stream (spawning, rearing, presence) and how that's known (documented, modeled, presumed, historic, and others).
@@ -69,7 +85,7 @@ Flagged crossings and mismatched names are kept out of the ranking.
 
 ## Tests
 
-`pytest -v` runs 21 tests on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
+`pytest -v` runs 28 tests on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
 
 - Breaking road lines at milepost gaps
 - Finding crossings, and finding none where a stream passes through a gap
@@ -81,8 +97,9 @@ Flagged crossings and mismatched names are kept out of the ranking.
 - Reading USGS answers
 - Basin area in an equal-area projection
 - The final ranking
+- Matching crossings to barriers (confirmed, likely, review, too far, wrong route, no milepost)
 
-I broke each of 14 rules on purpose to confirm a test fails. One broken rule (own-route mileposts) slipped through at first, so I rewrote that test until it caught it.
+I broke each of 21 rules on purpose to confirm a test fails. Two broken rules slipped through at first, own-route mileposts and the 200 m limit, so I strengthened those tests until they caught them. The tests also found two crashes: a route with no coho streams, and a run where no crossing matched a barrier.
 
 ## Files
 
@@ -92,6 +109,8 @@ I broke each of 14 rules on purpose to confirm a test fails. One broken rule (ow
 | `coho_crossings.py` | Finds highway–coho stream crossings and their mileposts |
 | `coho_traffic.py` | Adds traffic and evidence tiers; ranks by traffic |
 | `coho_streamsize.py` | Adds drainage area and checks; ranks small streams |
+| `coho_barriers.py` | Matches crossings to fish passage barriers; lists "fix both" candidates |
+| `map.html` | Interactive map of the crossings |
 | `nldi_check.py` | Diagnostic: prints raw USGS NLDI answers for one crossing |
 | `tests/test_coho.py` | Automated tests |
 | `outputs/` | Results as CSV files |
@@ -103,6 +122,7 @@ pip install -r requirements.txt
 python coho_crossings.py
 python coho_traffic.py
 python coho_streamsize.py
+python coho_barriers.py
 pytest -v
 ```
 

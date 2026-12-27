@@ -172,3 +172,60 @@ def test_small_stream_ranking_keeps_only_checked_small_documented_streams():
     c["use_rank"] = 2
     out = ss.rank_small_streams(c)
     assert list(out["stream"]) == ["Wapato Creek"]   # big, mismatched, slough, wrong name, modeled: all out
+
+
+# ---------- matching crossings to fish passage barriers ----------
+
+import coho_barriers as cb
+
+BARRIERS = pd.DataFrame({
+    "site_num": ["1", "2", "3"], "rid": ["005", "005", "167"], "b_arm": [10.00, 20.00, np.nan],
+    "b_lat": [47.10, 47.20, 47.30], "b_lon": [-122.30, -122.30, -122.20],
+    "b_llid": ["111", "", "333"], "b_stream": ["A Cr", "unnamed", "C Cr"],
+    "on_injunction": [True, False, True], "status": ["In design", "Not yet scheduled", "In design"],
+    "gain_miles": [1.0, 0.5, 2.0], "Percent_Passable_Desc": ["0", "33", "0"],
+})
+
+
+def one_crossing(rid, arm, lat, lon, llid):
+    return pd.DataFrame({"rid": [rid], "arm": [arm], "lat": [lat], "lon": [lon],
+                         "llid": [llid], "stream": ["X"]})
+
+
+def test_same_place_and_stream_id_is_a_confirmed_match():
+    out = cb.match_barriers(one_crossing("005", 10.03, 47.10, -122.30, "111.0"), BARRIERS)
+    assert out["match"].iloc[0].startswith("confirmed")
+    assert out["site_num"].iloc[0] == "1"
+
+
+def test_barrier_without_a_stream_id_is_only_a_likely_match():
+    out = cb.match_barriers(one_crossing("005", 20.00, 47.2003, -122.30, "999"), BARRIERS)
+    assert out["match"].iloc[0].startswith("likely")
+
+
+def test_different_stream_ids_are_flagged_for_review():
+    out = cb.match_barriers(one_crossing("005", 10.00, 47.10, -122.30, "222"), BARRIERS)
+    assert out["match"].iloc[0].startswith("review")
+
+
+def test_too_far_along_the_route_is_no_match():
+    out = cb.match_barriers(one_crossing("005", 10.50, 47.10, -122.30, "111"), BARRIERS)
+    assert out["match"].iloc[0] == "no barrier here"
+
+
+def test_close_on_the_map_but_on_another_route_is_no_match():
+    out = cb.match_barriers(one_crossing("090", 10.00, 47.10, -122.30, "111"), BARRIERS)
+    assert out["match"].iloc[0] == "no barrier here"
+
+
+def test_barrier_without_a_milepost_matches_only_when_very_close():
+    near = cb.match_barriers(one_crossing("167", 5.0, 47.3005, -122.20, "333"), BARRIERS)   # ~56 m
+    far = cb.match_barriers(one_crossing("167", 5.0, 47.3015, -122.20, "333"), BARRIERS)    # ~167 m
+    assert near["match"].iloc[0].startswith("confirmed")
+    assert far["match"].iloc[0] == "no barrier here"
+
+
+def test_right_milepost_but_far_away_on_the_map_is_no_match():
+    # Mileposts agree, but the points are about 330 m apart: likely a data error, not the same culvert.
+    out = cb.match_barriers(one_crossing("005", 10.02, 47.103, -122.30, "111"), BARRIERS)
+    assert out["match"].iloc[0] == "no barrier here"
