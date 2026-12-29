@@ -16,7 +16,7 @@ It builds on two earlier projects: [wa-highway-lrs](https://github.com/shaerlimt
 - **49 documented crossings carry 100,000+ vehicles a day**, and 11 of those are spawning streams.
 - **Stream size changes the picture.** Ranking by traffic alone puts big rivers like the Puyallup, Duwamish and Snohomish at the top, but big rivers dilute runoff heavily. Ranking small streams (under 10 sq mi of drainage area) by traffic leaves only 6 of the original top 15 in place.
 - **The top small-stream crossings** are urban creeks under I-5, I-405, I-90 and SR 167: Wapato Creek (216,000 vehicles a day, 5.9 sq mi), West Hylebos Creek, North Creek, Juanita Creek (a spawning stream), Black River, McAleer Creek, Sunset Creek, Coal Creek, and a cluster of small streams under SR 167 in the Kent valley.
-- **The watersheds above 59 of 226 small and medium documented crossings are over 25% paved**, the level at which streams rarely stay healthy. The busiest of them, such as Wapato, Hylebos, North and Black River creeks, are 37–51% paved. Those streams take tire runoff from everywhere upstream, not just from the highway.
+- **The watersheds above 57 of 220 small and medium documented crossings are over 25% paved**, the level at which streams rarely stay healthy. The busiest of them, such as Wapato, Hylebos, North and Black River creeks, are 37–51% paved. Those streams take tire runoff from everywhere upstream, not just from the highway.
 
 ## Fix both at once: crossings that are also salmon-blocking culverts
 
@@ -79,16 +79,16 @@ Flagged crossings and mismatched names are kept out of the ranking.
 
 Traffic at the crossing is only part of the runoff. Every roof, parking lot and street upstream also drains to the stream. `coho_basins.py` measures how much of each crossing's watershed is paved.
 
-1. **Crossings:** the documented coho crossings on small and medium streams (under 100 sq mi) that passed the size check: **226 crossings on 178 streams**.
+1. **Crossings:** the documented coho crossings on small and medium streams (under 100 sq mi) that passed the size and name checks: **223 crossings on 176 streams**. Three more were set aside by the outline check (below), leaving **220**.
 2. **Watersheds:** the full upstream watershed of each stream from the USGS Network-Linked Data Index (NLDI).
 3. **Paved share:** the average of the **2025 Annual NLCD Fractional Impervious Surface** (USGS/MRLC, 30 m pixels) inside each watershed. Pixel values run 0–100%; values above 100 mean no data and are skipped.
 4. **Bands:** each watershed goes into a band of the **Impervious Cover Model** (Center for Watershed Protection): under 10% is *sensitive*, 10–25% *impacted*, and 25% or more *non-supporting*.
 
 | Band | Crossings |
 |---|---|
-| Sensitive (under 10% paved) | 126 |
+| Sensitive (under 10% paved) | 122 |
 | Impacted (10–25%) | 41 |
-| **Non-supporting (25%+)** | **59** |
+| **Non-supporting (25%+)** | **57** |
 
 The busiest crossings in the non-supporting band are urban creeks under I-5, I-405, I-90 and SR 167:
 
@@ -106,9 +106,14 @@ The busiest crossings in the non-supporting band are urban creeks under I-5, I-4
 
 The full ranking is in `outputs/coho_priority_impervious.csv`.
 
-**The busiest crossings drain the most-paved land.** Ranked by traffic alone, **17 of the 20 busiest crossings** drain watersheds over 25% paved, including the **9 busiest**. The three exceptions are May Creek (19%), Quilceda Creek (21%) and Moxlie Creek (8%), whose watersheds reach into forest or farmland, or whose outline needs checking (below).
+**The busiest crossings drain the most-paved land.** Ranked by traffic alone, **18 of the 20 busiest crossings** drain watersheds over 25% paved, including the **9 busiest**. The two exceptions, May Creek (19%) and Quilceda Creek (21%), have watersheds that reach into forest or farmland.
 
-**Outlines to review.** Two watersheds look wrong. Juanita Creek's came back at 0.5 sq mi, far too small for the creek, so NLDI may have returned only the local piece. Moxlie Creek's is only 8% paved, though the creek is piped under downtown Olympia. Both are flagged on the map and shouldn't be quoted until checked.
+**Outline check.** Moxlie Creek in Olympia first came back only 8% paved, which looked wrong for a creek piped under downtown. Its crossing had been matched to the NHDPlus segment for **Budd Inlet**, the saltwater bay, and NLDI returned everything upstream of the bay: about 15,800 km² for a creek that drains 33 km². Two fixes followed:
+
+1. Crossings whose WDFW and NHDPlus names disagree are now left out, as they already were on the map (3 crossings).
+2. Each watershed outline's area is compared with the drainage area NHDPlus lists for its segment. An outline more than twice as big, or under half as big, is set aside. This caught 3 more shoreline streams under SR 104 and SR 509 whose outlines came back at 18,000–29,000 km².
+
+Juanita Creek's small watershed (0.5 sq mi) looked suspicious too, but it passed: the outline and NHDPlus agree, and the I-405 crossing is near the creek's headwaters.
 
 **Heavily paved patches.** For the top 15 watersheds, the pixels that are 50% or more paved are turned into polygons with [eo-toolkit](https://github.com/leotrek/eo-toolkit)'s `extract_features` (`outputs/high_impervious_patches.geojson`): 5,154 patches covering 176 km². These show *where* in each watershed runoff treatment could go.
 
@@ -128,7 +133,7 @@ The full ranking is in `outputs/coho_priority_impervious.csv`.
 
 ## Tests
 
-`pytest -v` runs 45 tests on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
+`pytest -v` runs 52 tests on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
 
 - Breaking road lines at milepost gaps
 - Finding crossings, and finding none where a stream passes through a gap
@@ -141,7 +146,7 @@ The full ranking is in `outputs/coho_priority_impervious.csv`.
 - Basin area in an equal-area projection
 - The final ranking
 - Matching crossings to barriers (confirmed, likely, review, too far, wrong route, no milepost)
-- Watershed impervious cover: band edges, skipping no-data pixels, eo-toolkit patch areas against a pixel count, and choosing between two rasters
+- Watershed impervious cover: band edges, skipping no-data pixels, eo-toolkit patch areas against a pixel count, choosing between two rasters, leaving out name mismatches, and the outline check
 
 I broke each of 21 rules on purpose to confirm a test fails. Two broken rules slipped through at first, own-route mileposts and the 200 m limit, so I strengthened those tests until they caught them. The tests also found two crashes: a route with no coho streams, and a run where no crossing matched a barrier.
 
