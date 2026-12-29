@@ -18,8 +18,9 @@ This script:
      extraction to, and checks its geodesic areas against a pixel count.
   5. Ranks crossings by traffic within each impervious-cover band.
 
-Run (needs internet for step 2, and the NLCD raster you downloaded):
+Run (needs internet for step 2, and the NLCD raster(s) you downloaded):
     python coho_basins.py --impervious "path\\to\\nlcd_impervious.tif"
+    python coho_basins.py --impervious south.tif north.tif   (two downloads covering different areas)
 
 Writes:
     outputs/coho_basins_impervious.csv   one row per crossing, with its watershed's numbers
@@ -100,6 +101,20 @@ def impervious_summary(values):
     }
 
 
+def best_coverage(candidates):
+    """Pick the raster that covers a watershed best.
+
+    MRLC limits each download to 100,000 km2, so a region can take several
+    downloads. `candidates` is a list of (raster_index, summary) pairs for one
+    watershed; the summary with the most data coverage wins (first one on a tie).
+    """
+    best_index, best = None, impervious_summary([])
+    for index, summary in candidates:
+        if summary["data_coverage"] > best["data_coverage"]:
+            best_index, best = index, summary
+    return best_index, best
+
+
 def rank_by_impervious(c):
     """Rank crossings by traffic inside each Impervious Cover Model band, worst band first."""
     order = {label: i for i, (_, label) in enumerate(reversed(BANDS))}
@@ -170,7 +185,8 @@ def main(argv=None):
     from shapely.geometry import shape
 
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--impervious", required=True, help="NLCD Fractional Impervious Surface GeoTIFF")
+    parser.add_argument("--impervious", required=True, nargs="+",
+                        help="NLCD Fractional Impervious Surface GeoTIFF(s); give several to cover a larger area")
     parser.add_argument("--top", type=int, default=15, help="watersheds to turn into patch polygons")
     args = parser.parse_args(argv)
 
@@ -190,17 +206,26 @@ def main(argv=None):
     print(f"  got {len(outlines)} of {len(comids)} outlines")
 
     basins = gpd.GeoDataFrame({"comid": list(outlines)}, geometry=list(outlines.values()), crs="EPSG:4326")
-    rows = []
-    with rasterio.open(args.impervious) as src:
-        print(f"Raster: {src.crs.to_string() if src.crs else 'no CRS'}, {src.res[0]:.0f} m pixels")
-        in_raster_crs = basins.to_crs(src.crs)
+    rows, best_raster = [], {}
+    sources = [rasterio.open(path) for path in args.impervious]
+    try:
+        for i, src in enumerate(sources):
+            print(f"Raster {i + 1}: {src.crs.to_string() if src.crs else 'no CRS'}, {src.res[0]:.0f} m pixels")
+        in_raster_crs = basins.to_crs(sources[0].crs)
         for comid, geom in zip(in_raster_crs["comid"], in_raster_crs.geometry):
-            try:
-                values, _, _ = basin_pixels(src, geom.__geo_interface__)
-                stats = impervious_summary(values)
-            except ValueError:  # watershed doesn't overlap the raster
-                stats = impervious_summary([])
-            rows.append({"comid": comid, **stats})
+            candidates = []
+            for i, src in enumerate(sources):
+                try:
+                    values, _, _ = basin_pixels(src, geom.__geo_interface__)
+                    candidates.append((i, impervious_summary(values)))
+                except ValueError:  # watershed doesn't overlap this raster
+                    candidates.append((i, impervious_summary([])))
+            index, stats_ = best_coverage(candidates)
+            best_raster[comid] = index
+            rows.append({"comid": comid, **stats_})
+    finally:
+        for src in sources:
+            src.close()
     stats = pd.DataFrame(rows)
     stats["icm_band"] = stats["mean_impervious"].map(icm_band)
 
@@ -219,13 +244,13 @@ def main(argv=None):
     top = ranked.drop_duplicates("comid").head(args.top)
     patches = OUT / "high_impervious_patches.geojson"
     features, checks = [], []
-    with rasterio.open(args.impervious) as src:
-        for comid in top["comid"].astype(int):
+    for comid in top["comid"].astype(int):
+        with rasterio.open(args.impervious[best_raster[comid]]) as src:
             geom = in_raster_crs.loc[in_raster_crs["comid"] == comid].geometry.iloc[0]
             _, band, transform = basin_pixels(src, geom.__geo_interface__)
             tmp = OUT / f"_patches_{comid}.geojson"
             tmp.unlink(missing_ok=True)
-            summary, pixel_area = patches_with_eo_toolkit(band, transform, src.crs, tmp)
+            _summary, pixel_area = patches_with_eo_toolkit(band, transform, src.crs, tmp)
             part = json.loads(tmp.read_text(encoding="utf-8"))
             tmp.unlink()
             for f in part["features"]:

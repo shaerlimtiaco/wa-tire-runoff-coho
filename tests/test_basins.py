@@ -82,7 +82,7 @@ def test_eo_toolkit_patch_areas_match_pixel_count(tmp_path):
     transform = Affine(30.0, 0, -2000000.0, 0, -30.0, 2970000.0)
     out = tmp_path / "patches.geojson"
 
-    summary, pixel_area = cb.patches_with_eo_toolkit(band, transform, CRS.from_epsg(5070), out)
+    _summary, pixel_area = cb.patches_with_eo_toolkit(band, transform, CRS.from_epsg(5070), out)
     features = json.loads(out.read_text())["features"]
 
     assert len(features) == 2
@@ -104,3 +104,17 @@ def test_masked_pixels_outside_the_watershed_are_not_patches(tmp_path):
 
     _, pixel_area = cb.patches_with_eo_toolkit(band, transform, CRS.from_epsg(5070), tmp_path / "p.geojson")
     assert pixel_area == pytest.approx(50 * 900.0)
+
+
+def test_best_coverage_picks_the_raster_that_covers_the_watershed():
+    south = cb.impervious_summary([127, 127, 127, 127])  # watershed is outside this download
+    north = cb.impervious_summary([10, 20, 30, 40])
+    index, best = cb.best_coverage([(0, south), (1, north)])
+    assert index == 1
+    assert best["mean_impervious"] == pytest.approx(25.0)
+
+
+def test_best_coverage_with_no_overlap_anywhere():
+    index, best = cb.best_coverage([(0, cb.impervious_summary([])), (1, cb.impervious_summary([127]))])
+    assert index is None
+    assert best["data_coverage"] == 0.0
