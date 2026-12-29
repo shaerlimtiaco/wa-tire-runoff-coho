@@ -106,6 +106,10 @@ The busiest crossings in the non-supporting band are urban creeks under I-5, I-4
 
 The full ranking is in `outputs/coho_priority_impervious.csv`.
 
+**The busiest crossings drain the most-paved land.** Ranked by traffic alone, **17 of the 20 busiest crossings** drain watersheds over 25% paved, including the **9 busiest**. The three exceptions are May Creek (19%), Quilceda Creek (21%) and Moxlie Creek (8%), whose watersheds reach into forest or farmland, or whose outline needs checking (below).
+
+**Outlines to review.** Two watersheds look wrong. Juanita Creek's came back at 0.5 sq mi, far too small for the creek, so NLDI may have returned only the local piece. Moxlie Creek's is only 8% paved, though the creek is piped under downtown Olympia. Both are flagged on the map and shouldn't be quoted until checked.
+
 **Heavily paved patches.** For the top 15 watersheds, the pixels that are 50% or more paved are turned into polygons with [eo-toolkit](https://github.com/leotrek/eo-toolkit)'s `extract_features` (`outputs/high_impervious_patches.geojson`): 5,154 patches covering 176 km². These show *where* in each watershed runoff treatment could go.
 
 **Area check.** NLCD's Albers projection is equal-area, so every pixel covers exactly 900 m², and pixel count × 900 is an independent measure of patch area. eo-toolkit measures area on the ellipsoid instead. The two agreed within 0.05% in all 15 watersheds.
@@ -151,7 +155,7 @@ I broke each of 21 rules on purpose to confirm a test fails. Two broken rules sl
 | `coho_streamsize.py` | Adds drainage area and checks; ranks small streams |
 | `coho_barriers.py` | Matches crossings to fish passage barriers; lists "fix both" candidates |
 | `coho_basins.py` | Measures impervious cover in each crossing's watershed; ranks by band, then traffic |
-| `map.html` | Interactive map of the crossings |
+| `map.html` | Interactive map of the crossings and their watersheds, shaded by paved share |
 | `nldi_check.py` | Diagnostic: prints raw USGS NLDI answers for one crossing |
 | `tests/` | Automated tests |
 | `outputs/` | Results as CSV files |

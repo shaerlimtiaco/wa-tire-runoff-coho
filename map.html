@@ -28,6 +28,8 @@
   .popup td { padding: 1px 8px 1px 0; vertical-align: top; }
   .popup td:first-child { color: #6b7680; white-space: nowrap; }
   #status { font-size: 13px; color: #b4232c; }
+  .swatch { width: 15px; height: 11px; flex: none; border: 1.5px solid; border-radius: 2px; }
+  .flag { color: #8a5a00; font-size: 12px; }
   @media (max-width: 760px) {
     .wrap { flex-direction: column-reverse; }
     aside { width: 100%; max-height: 45%; border-left: none; border-top: 1px solid #e3e7eb; }
@@ -46,6 +48,10 @@
     <div class="legend" id="legend"></div>
     <p class="note">"Needs review" means the stream's name or size didn't match between WDFW's fish data and the national stream dataset, so it's left out of the ranking.</p>
 
+    <h2>Watersheds: how much is paved?</h2>
+    <div class="legend" id="basinLegend"></div>
+    <p class="note">The land draining to each small or medium documented crossing, shaded by its average paved (impervious) share in 2025 NLCD data. Bands follow the Impervious Cover Model: above 25%, streams rarely stay healthy. 17 of the 20 busiest crossings drain watersheds over 25% paved. Click a watershed for details.</p>
+
     <h2>Top 15: small streams, heaviest traffic</h2>
     <ol id="top"></ol>
 
@@ -53,7 +59,7 @@
       <a href="https://github.com/shaerlimtiaco/wa-tire-runoff-coho">Method, limits and code</a>
       <a href="https://shaerlimtiaco.github.io">Portfolio</a>
     </div>
-    <p class="note" style="margin-top:12px">Data: WDFW/NWIFC SWIFD (coho), WSDOT route points and traffic, USGS NLDI and NHDPlus. A screening map of where to look, not a measurement of 6PPD-quinone.</p>
+    <p class="note" style="margin-top:12px">Data: WDFW/NWIFC SWIFD (coho), WSDOT route points and traffic, USGS NLDI and NHDPlus, USGS/MRLC Annual NLCD impervious surface (2025). A screening map of where to look, not a measurement of 6PPD-quinone.</p>
   </aside>
 </div>
 
@@ -61,6 +67,19 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script>
 const DATA = "outputs/coho_crossings_streamsize.csv";
+const BASINS = "outputs/coho_basins.geojson";
+const BASIN_TABLE = "outputs/coho_basins_impervious.csv";
+
+const BANDS = {
+  "non-supporting (25%+)": { label: "Over 25% paved (non-supporting)", fill: "#6b3fa0", line: "#3f2161", on: true },
+  "impacted (10-25%)":     { label: "10–25% paved (impacted)", fill: "#d9a441", line: "#8a5a00", on: true },
+  "sensitive (<10%)":      { label: "Under 10% paved (sensitive)", fill: "#5f9e6e", line: "#2f5f3a", on: false },
+};
+// Watershed outlines that look wrong and need a closer look before quoting.
+const REVIEW = {
+  "Juanita Creek": "Outline is only 0.5 sq mi, far too small for this creek; NLDI may have returned only the local piece.",
+  "Moxlie Creek": "Only 8% paved, which seems low for a creek piped under downtown Olympia; outline needs checking.",
+};
 
 const GROUPS = {
   priority: { label: "Small documented coho stream (under 10 sq mi)", fill: "#c0392b", line: "#7f1d1d", on: true },
@@ -105,6 +124,61 @@ L.control.layers(basemaps, null, { position: "topright", collapsed: true }).addT
 
 const layers = {};
 for (const k in GROUPS) layers[k] = L.layerGroup();
+
+function basinPopup(p, crossings) {
+  const names = [...new Set(crossings.map(c => c.stream))];
+  const rows = [
+    ["Paved (average)", `${fmt(p.mean_impervious, 1)}%`],
+    ["Band", esc(p.icm_band)],
+    ["50%+ paved pixels", `${fmt(p.pct_high_impervious, 1)}% of watershed`],
+    ["Crossings", crossings.map(c => `${routeName(String(c.rid).padStart(3, "0"))} mp ${fmt(c.arm, 1)} (${fmt(c.aadt)}/day)`).join("<br>") || "–"],
+  ];
+  const flags = names.filter(n => REVIEW[n]).map(n => `<p class="flag">Needs review: ${esc(REVIEW[n])}</p>`).join("");
+  return `<div class="popup"><b>${esc(names.join(" / ") || "Watershed " + p.comid)}</b><table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table>${flags}</div>`;
+}
+
+const basinLayers = {};
+for (const k in BANDS) basinLayers[k] = L.layerGroup();
+
+function buildBasinLegend(counts) {
+  const el = document.getElementById("basinLegend");
+  for (const [k, b] of Object.entries(BANDS)) {
+    const id = "basin-" + k.split(" ")[0];
+    el.insertAdjacentHTML("beforeend",
+      `<label for="${id}"><input type="checkbox" id="${id}" ${b.on ? "checked" : ""}>
+       <span class="swatch" style="background:${b.fill}66;border-color:${b.line}"></span>${b.label}
+       <span class="count">${counts[k] || 0}</span></label>`);
+    document.getElementById(id).addEventListener("change", e => {
+      if (e.target.checked) { basinLayers[k].addTo(map); basinLayers[k].eachLayer(l => l.bringToBack()); }
+      else map.removeLayer(basinLayers[k]);
+    });
+    if (b.on) basinLayers[k].addTo(map);
+  }
+}
+
+// Watersheds load separately, so the crossings still show if these files are missing.
+Promise.all([
+  fetch(BASINS).then(r => r.ok ? r.json() : Promise.reject()),
+  new Promise((ok, fail) => Papa.parse(BASIN_TABLE, { download: true, header: true, dynamicTyping: true, skipEmptyLines: true,
+    complete: res => ok(res.data), error: fail })),
+]).then(([gj, table]) => {
+  const byComid = {};
+  for (const c of table) (byComid[c.comid] = byComid[c.comid] || []).push(c);
+  // Largest first, so small watersheds nested inside big ones stay clickable on top.
+  const area = f => { const b = L.geoJSON(f).getBounds(); return (b.getEast() - b.getWest()) * (b.getNorth() - b.getSouth()); };
+  const feats = gj.features.filter(f => BANDS[f.properties.icm_band]).sort((a, b) => area(b) - area(a));
+  const counts = {};
+  for (const f of feats) {
+    const k = f.properties.icm_band;
+    counts[k] = (counts[k] || 0) + 1;
+    const b = BANDS[k];
+    L.geoJSON(f, { style: { color: b.line, weight: 1, fillColor: b.fill, fillOpacity: 0.28 } })
+      .bindPopup(basinPopup(f.properties, byComid[f.properties.comid] || []))
+      .addTo(basinLayers[k]);
+  }
+  buildBasinLegend(counts);
+  for (const k in basinLayers) basinLayers[k].eachLayer(l => l.bringToBack());
+}).catch(() => { document.getElementById("basinLegend").innerHTML = '<p class="note">Watershed layer not available.</p>'; });
 
 function popup(r) {
   const rows = [
