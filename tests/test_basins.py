@@ -28,6 +28,25 @@ def test_select_keeps_only_documented_checked_small_and_medium():
     assert list(chosen["stream"]) == ["A Creek", "C Creek"]
 
 
+def test_select_drops_crossings_whose_names_disagree():
+    # e.g. Moxlie Creek matched to an NHDPlus segment named Budd Inlet
+    c = crossings()
+    c["name_status"] = ["names match", "names match", "different names", "names match", "names match"]
+    assert list(cb.select_crossings(c)["stream"]) == ["A Creek"]
+
+
+@pytest.mark.parametrize("outline, nhd, expected", [
+    (1.36, 1.34, "ok"),                  # Juanita Creek: outline and NHDPlus agree
+    (15780.0, 33.4, "outline too large"),  # Moxlie / Budd Inlet: a far bigger watershed came back
+    (0.5, 10.0, "outline too small"),
+    (20.0, 10.0, "ok"),                  # exactly twice as big is still allowed
+    (None, 10.0, "unknown"),
+    (5.0, 0.0, "unknown"),
+])
+def test_outline_check(outline, nhd, expected):
+    assert cb.outline_check(outline, nhd) == expected
+
+
 @pytest.mark.parametrize("value, band", [
     (0.0, "sensitive (<10%)"), (9.99, "sensitive (<10%)"), (10.0, "impacted (10-25%)"),
     (24.9, "impacted (10-25%)"), (25.0, "non-supporting (25%+)"), (80.0, "non-supporting (25%+)"),

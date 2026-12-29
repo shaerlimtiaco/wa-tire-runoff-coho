@@ -57,14 +57,41 @@ PIXEL_M = 30.0  # NLCD pixels are 30 m on a side
 # ---------- choosing crossings and labeling (no internet; tested) ----------
 
 def select_crossings(c):
-    """Documented coho crossings on small or medium streams whose matches passed every check."""
+    """Documented coho crossings on small or medium streams whose matches passed every check.
+
+    A crossing whose WDFW stream name disagrees with the national stream dataset's name
+    ("different names") is left out: it may be matched to the wrong stream segment, and the
+    map already treats those crossings as needing review.
+    """
     keep = (
         (c["evidence"] == "Documented now")
         & (c["size_check"] == "ok")
         & c["size_class"].isin(["small (<10 sq mi)", "medium (10-100 sq mi)"])
         & c["comid"].notna()
     )
+    if "name_status" in c.columns:
+        keep &= c["name_status"] != "different names"
     return c[keep].copy()
+
+
+def outline_check(outline_km2, nhd_km2, low=0.5, high=2.0):
+    """Compare a watershed outline's area with the drainage area NHDPlus lists for the segment.
+
+    The two come from the same national dataset, so they should roughly agree. An outline
+    more than twice as big (or under half as big) means NLDI returned a different watershed
+    than the one the crossing was matched to.
+    """
+    try:
+        ratio = float(outline_km2) / float(nhd_km2)
+    except (TypeError, ValueError, ZeroDivisionError):
+        return "unknown"
+    if math.isnan(ratio):
+        return "unknown"
+    if ratio > high:
+        return "outline too large"
+    if ratio < low:
+        return "outline too small"
+    return "ok"
 
 
 def icm_band(mean_impervious):
@@ -206,6 +233,8 @@ def main(argv=None):
     print(f"  got {len(outlines)} of {len(comids)} outlines")
 
     basins = gpd.GeoDataFrame({"comid": list(outlines)}, geometry=list(outlines.values()), crs="EPSG:4326")
+    # outline area in an equal-area projection (NAD83 / Conus Albers), for the outline check
+    basins["outline_km2"] = basins.to_crs("EPSG:5070").area / 1e6
     rows, best_raster = [], {}
     sources = [rasterio.open(path) for path in args.impervious]
     try:
@@ -229,15 +258,21 @@ def main(argv=None):
     stats = pd.DataFrame(rows)
     stats["icm_band"] = stats["mean_impervious"].map(icm_band)
 
+    stats = stats.merge(basins[["comid", "outline_km2"]], on="comid", how="left")
     result = chosen.merge(stats, on="comid", how="left")
     result["icm_band"] = result["icm_band"].fillna("no data")
+    result["outline_check"] = [outline_check(o, n) for o, n in zip(result["outline_km2"], result["area_km2"])]
     result.to_csv(OUT / "coho_basins_impervious.csv", index=False)
 
-    usable = result[result["data_coverage"] >= 0.95]
+    full_data = result["data_coverage"] >= 0.95
+    outline_ok = result["outline_check"] == "ok"
+    usable = result[full_data & outline_ok]
     ranked = rank_by_impervious(usable)
     ranked.to_csv(OUT / "coho_priority_impervious.csv", index=False)
 
-    basins = basins.merge(stats, on="comid")
+    basins = basins.drop(columns="outline_km2").merge(stats, on="comid")
+    basins["outline_check"] = basins["comid"].map(result.drop_duplicates("comid").set_index("comid")["outline_check"])
+    basins = basins[basins["outline_check"] == "ok"]
     basins.to_file(OUT / "coho_basins.geojson", driver="GeoJSON")
 
     # eo-toolkit patches for the top watersheds (worst band, busiest crossings)
@@ -262,7 +297,12 @@ def main(argv=None):
 
     print("\nImpervious Cover Model bands (documented small/medium crossings with full data):")
     print(ranked["icm_band"].value_counts().to_string())
-    print(f"\nLeft out for incomplete raster coverage: {len(result) - len(usable)}")
+    print(f"\nLeft out for incomplete raster coverage: {(~full_data).sum()}")
+    bad = result[~outline_ok]
+    print(f"Left out because the watershed outline doesn't match the stream segment: {len(bad)}")
+    if len(bad):
+        print(bad[["rid", "arm", "stream", "nhd_name", "area_km2", "outline_km2", "outline_check"]]
+              .to_string(index=False, float_format=lambda v: f"{v:.1f}"))
     print("\nBusiest crossings in the most-paved band:")
     cols = ["rid", "arm", "stream", "aadt", "area_mi2", "mean_impervious", "icm_band"]
     print(ranked[cols].head(15).to_string(index=False, float_format=lambda v: f"{v:.1f}"))

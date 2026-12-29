@@ -75,11 +75,7 @@ const BANDS = {
   "impacted (10-25%)":     { label: "10–25% paved (impacted)", fill: "#d9a441", line: "#8a5a00", on: true },
   "sensitive (<10%)":      { label: "Under 10% paved (sensitive)", fill: "#5f9e6e", line: "#2f5f3a", on: false },
 };
-// Watershed outlines that look wrong and need a closer look before quoting.
-const REVIEW = {
-  "Juanita Creek": "Outline is only 0.5 sq mi, far too small for this creek; NLDI may have returned only the local piece.",
-  "Moxlie Creek": "Only 8% paved, which seems low for a creek piped under downtown Olympia; outline needs checking.",
-};
+const REVIEW = {};  // outline problems are now caught in coho_basins.py (outline_check)
 
 const GROUPS = {
   priority: { label: "Small documented coho stream (under 10 sq mi)", fill: "#c0392b", line: "#7f1d1d", on: true },
