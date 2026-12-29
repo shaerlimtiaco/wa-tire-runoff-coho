@@ -16,6 +16,7 @@ It builds on two earlier projects: [wa-highway-lrs](https://github.com/shaerlimt
 - **49 documented crossings carry 100,000+ vehicles a day**, and 11 of those are spawning streams.
 - **Stream size changes the picture.** Ranking by traffic alone puts big rivers like the Puyallup, Duwamish and Snohomish at the top, but big rivers dilute runoff heavily. Ranking small streams (under 10 sq mi of drainage area) by traffic leaves only 6 of the original top 15 in place.
 - **The top small-stream crossings** are urban creeks under I-5, I-405, I-90 and SR 167: Wapato Creek (216,000 vehicles a day, 5.9 sq mi), West Hylebos Creek, North Creek, Juanita Creek (a spawning stream), Black River, McAleer Creek, Sunset Creek, Coal Creek, and a cluster of small streams under SR 167 in the Kent valley.
+- **The watersheds above 59 of 226 small and medium documented crossings are over 25% paved**, the level at which streams rarely stay healthy. The busiest of them, such as Wapato, Hylebos, North and Black River creeks, are 37–51% paved. Those streams take tire runoff from everywhere upstream, not just from the highway.
 
 ## Fix both at once: crossings that are also salmon-blocking culverts
 
@@ -74,6 +75,43 @@ Flagged crossings and mismatched names are kept out of the ranking.
 - **An invisible space.** NHDPlus stores some missing names as a single space, so the name check read them as "different names." Stripping spaces moved 17 crossings from "different" to "unnamed."
 - **A crash with no crossings.** The tests found that a route with no coho streams would crash instead of returning an empty list.
 
+## How paved is the watershed upstream?
+
+Traffic at the crossing is only part of the runoff. Every roof, parking lot and street upstream also drains to the stream. `coho_basins.py` measures how much of each crossing's watershed is paved.
+
+1. **Crossings:** the documented coho crossings on small and medium streams (under 100 sq mi) that passed the size check: **226 crossings on 178 streams**.
+2. **Watersheds:** the full upstream watershed of each stream from the USGS Network-Linked Data Index (NLDI).
+3. **Paved share:** the average of the **2025 Annual NLCD Fractional Impervious Surface** (USGS/MRLC, 30 m pixels) inside each watershed. Pixel values run 0–100%; values above 100 mean no data and are skipped.
+4. **Bands:** each watershed goes into a band of the **Impervious Cover Model** (Center for Watershed Protection): under 10% is *sensitive*, 10–25% *impacted*, and 25% or more *non-supporting*.
+
+| Band | Crossings |
+|---|---|
+| Sensitive (under 10% paved) | 126 |
+| Impacted (10–25%) | 41 |
+| **Non-supporting (25%+)** | **59** |
+
+The busiest crossings in the non-supporting band are urban creeks under I-5, I-405, I-90 and SR 167:
+
+| Highway | Milepost | Stream | Vehicles a day | Watershed (sq mi) | Paved |
+|---|---|---|---|---|---|
+| I-5 | 136.6 | Wapato Creek | 216,000 | 5.9 | 36.6% |
+| I-5 | 138.8 | Hylebos Creek | 206,000 | 18.2 | 40.8% |
+| I-5 | 139.1 | West Hylebos Creek | 206,000 | 9.2 | 42.9% |
+| I-5 | 187.0 | North Creek | 179,000 | 5.8 | 47.1% |
+| I-405 | 12.7 | Richards Creek | 176,000 | 12.7 | 42.7% |
+| I-405 | 1.6 | Black River | 169,000 | 7.0 | 51.4% |
+| I-5 | 177.9 | McAleer Creek | 156,000 | 7.7 | 45.8% |
+| I-5 | 182.7 | Swamp Creek | 147,000 | 13.2 | 46.0% |
+| I-90 | 8.6 | Sunset Creek | 145,000 | 3.6 | 45.4% |
+
+The full ranking is in `outputs/coho_priority_impervious.csv`.
+
+**Heavily paved patches.** For the top 15 watersheds, the pixels that are 50% or more paved are turned into polygons with [eo-toolkit](https://github.com/leotrek/eo-toolkit)'s `extract_features` (`outputs/high_impervious_patches.geojson`): 5,154 patches covering 176 km². These show *where* in each watershed runoff treatment could go.
+
+**Area check.** NLCD's Albers projection is equal-area, so every pixel covers exactly 900 m², and pixel count × 900 is an independent measure of patch area. eo-toolkit measures area on the ellipsoid instead. The two agreed within 0.05% in all 15 watersheds.
+
+**Two downloads.** MRLC limits each download to 100,000 km², so the region came in two pieces: Puget Sound, then Skagit and Whatcom counties. My first run left out 13 crossings from Mount Vernon to Blaine with no data at all; that's how I found the gap. The script now takes several rasters and measures each watershed in whichever one covers it best.
+
 ## Limits (read before quoting the results)
 
 - **A crossing is a stand-in for runoff.** Roads also drain to streams through storm pipes and outfalls away from the crossings. This project doesn't use WSDOT's stormwater outfall data.
@@ -81,11 +119,12 @@ Flagged crossings and mismatched names are kept out of the ranking.
 - **Many matches can't be checked by name.** Over half the small-stream top 15 are unnamed in one dataset or the other.
 - **Distribution categories are WDFW's labels.** I treated Documented, Artificial – Documented and Transported – Documented as current evidence, but I haven't confirmed WDFW's exact definitions.
 - **Traffic is a proxy for tire wear.** Braking, speed, grade and truck share also matter; truck counts are included in the outputs for that reason.
+- **The Impervious Cover Model is a general rule of thumb.** It comes from many studies of stream health, but local soils, forest cover and stormwater ponds change how a given stream responds. NLCD impervious values are satellite-based estimates.
 - **No measurements of 6PPD-quinone were used.** This is a screening map of where to look, not a finding of where fish are dying.
 
 ## Tests
 
-`pytest -v` runs 28 tests on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
+`pytest -v` runs 45 tests on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
 
 - Breaking road lines at milepost gaps
 - Finding crossings, and finding none where a stream passes through a gap
@@ -98,6 +137,7 @@ Flagged crossings and mismatched names are kept out of the ranking.
 - Basin area in an equal-area projection
 - The final ranking
 - Matching crossings to barriers (confirmed, likely, review, too far, wrong route, no milepost)
+- Watershed impervious cover: band edges, skipping no-data pixels, eo-toolkit patch areas against a pixel count, and choosing between two rasters
 
 I broke each of 21 rules on purpose to confirm a test fails. Two broken rules slipped through at first, own-route mileposts and the 200 m limit, so I strengthened those tests until they caught them. The tests also found two crashes: a route with no coho streams, and a run where no crossing matched a barrier.
 
@@ -110,9 +150,10 @@ I broke each of 21 rules on purpose to confirm a test fails. Two broken rules sl
 | `coho_traffic.py` | Adds traffic and evidence tiers; ranks by traffic |
 | `coho_streamsize.py` | Adds drainage area and checks; ranks small streams |
 | `coho_barriers.py` | Matches crossings to fish passage barriers; lists "fix both" candidates |
+| `coho_basins.py` | Measures impervious cover in each crossing's watershed; ranks by band, then traffic |
 | `map.html` | Interactive map of the crossings |
 | `nldi_check.py` | Diagnostic: prints raw USGS NLDI answers for one crossing |
-| `tests/test_coho.py` | Automated tests |
+| `tests/` | Automated tests |
 | `outputs/` | Results as CSV files |
 
 ## Run it
@@ -123,14 +164,20 @@ python coho_crossings.py
 python coho_traffic.py
 python coho_streamsize.py
 python coho_barriers.py
+python coho_basins.py --impervious south.tiff north.tiff
 pytest -v
 ```
 
 The scripts expect `wa-highway-lrs` and `wa-highway-emissions` in folders next to this one. Downloads are cached in `data/`, which isn't committed. The first run takes a while; later runs are fast.
 
+`coho_basins.py` needs the NLCD rasters, which are too big to commit. Download **Annual NLCD Fractional Impervious Surface** for your area from the [MRLC viewer](https://www.mrlc.gov/viewer/) and pass the 2025 GeoTIFF(s) to `--impervious`.
+
 ## Data sources
 
 - WDFW and NWIFC: Statewide Washington Integrated Fish Distribution (SWIFD), coho layer
 - WSDOT: AllStateRoutePoints; traffic and truck counts through wa-highway-emissions
-- USGS: Network-Linked Data Index (NLDI) and NHDPlus version 2 flowline attributes
+- USGS: Network-Linked Data Index (NLDI) and NHDPlus version 2 flowline attributes; NLDI basin outlines
+- USGS / MRLC: Annual NLCD Collection 1 Fractional Impervious Surface, 2025
+- Center for Watershed Protection: Impervious Cover Model
+- LeoTrek eo-toolkit: raster-to-polygon feature extraction
 - Background: Washington Department of Ecology, WDFW and USGS 6PPD-quinone pages; University of Washington (2020)
