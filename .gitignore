@@ -1,3 +1,8 @@
 data/
 __pycache__/
 .pytest_cache/
+
+# Project 2: downloaded rasters and the watershed download cache stay local
+*.tif
+outputs/basins/
+outputs/_patches_*.geojson
