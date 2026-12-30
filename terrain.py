@@ -227,6 +227,25 @@ def snap_to_flow(acc, row, col, radius_cells=5, stream_mask=None):
     return r0 + wr, c0 + wc
 
 
+def snap_to_stream(acc, row, col, stream_mask, radius_cells=10):
+    """Move a point to the NEAREST burned stream cell (ties go to the cell with more flow).
+
+    Once streams are burned in, the crossing should sit on its own stream. Picking the cell
+    with the most flow instead can jump downstream past a confluence, or onto a bigger stream
+    nearby, and delineate the wrong watershed. Returns None if no stream cell is within reach.
+    """
+    rows, cols = acc.shape
+    r0, r1 = max(0, row - radius_cells), min(rows, row + radius_cells + 1)
+    c0, c1 = max(0, col - radius_cells), min(cols, col + radius_cells + 1)
+    rr, cc = np.nonzero(stream_mask[r0:r1, c0:c1])
+    if len(rr) == 0:
+        return None
+    rr, cc = rr + r0, cc + c0
+    distance = np.hypot(rr - row, cc - col)
+    best = np.lexsort((-acc[rr, cc], distance))[0]  # nearest first, then most flow
+    return int(rr[best]), int(cc[best])
+
+
 def catchment(filled, receivers, row, col):
     """Boolean grid of every cell that drains to (row, col).
 
@@ -279,8 +298,8 @@ def delineate(lon, lat, nldi_utm, flowlines_utm=(), buffer_m=1000, burn_depth=20
     acc = flow_accumulation(filled, receivers)
     x, y = Transformer.from_crs("EPSG:4326", UTM, always_xy=True).transform(lon, lat)
     row0, col0 = rowcol(transform, x, y)
-    row, col = snap_to_flow(acc, int(row0), int(col0), radius_cells=snap_cells,
-                            stream_mask=streams if streams.any() else None)
+    snapped = snap_to_stream(acc, int(row0), int(col0), streams, radius_cells=snap_cells) if streams.any() else None
+    row, col = snapped if snapped else snap_to_flow(acc, int(row0), int(col0), radius_cells=snap_cells)
     shed = mask_to_polygon(catchment(filled, receivers, row, col), transform)
     lines = list(flowlines_utm)
     diagnostics = {

@@ -144,3 +144,22 @@ def test_snap_prefers_stream_cells_over_a_busier_ditch():
     stream[:, 6] = True
     assert tr.snap_to_flow(acc, 4, 4, radius_cells=4) == (4, 1)
     assert tr.snap_to_flow(acc, 4, 4, radius_cells=4, stream_mask=stream) == (4, 6)
+
+
+def test_snap_to_stream_takes_the_nearest_stream_not_the_biggest():
+    acc = np.zeros((11, 11))
+    stream = np.zeros((11, 11), dtype=bool)
+    stream[:, 4] = True   # the crossing's own small creek, 1 cell away
+    acc[:, 4] = 50
+    stream[:, 9] = True   # a bigger river 4 cells away
+    acc[:, 9] = 5000
+    assert tr.snap_to_stream(acc, 5, 5, stream, radius_cells=6) == (5, 4)
+
+
+def test_snap_to_stream_breaks_ties_by_flow_and_reports_no_stream():
+    acc = np.zeros((7, 7))
+    stream = np.zeros((7, 7), dtype=bool)
+    stream[2, 3] = stream[4, 3] = True  # two stream cells, both 1 cell from (3, 3)
+    acc[2, 3], acc[4, 3] = 10, 80  # the downstream one carries more flow
+    assert tr.snap_to_stream(acc, 3, 3, stream, radius_cells=2) == (4, 3)
+    assert tr.snap_to_stream(acc, 3, 3, np.zeros((7, 7), dtype=bool)) is None
