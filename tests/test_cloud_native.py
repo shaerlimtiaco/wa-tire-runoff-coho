@@ -1,8 +1,10 @@
 """Tests for the COG and STAC step. They make small fake NLCD rasters, so no downloads are needed."""
 
 import json
+from pathlib import Path
 
 import numpy as np
+import pystac
 import pytest
 import rasterio
 from rasterio.transform import from_origin
@@ -127,3 +129,15 @@ def test_validate_reports_schema_problems(tmp_path, monkeypatch):
     checked, problems = cn.validate_catalog(tmp_path / "stac" / "collection.json")
     assert checked == 2
     assert len(problems) == 1 and "bad bbox" in problems[0]
+
+
+def test_asset_links_work_when_built_from_relative_paths(tmp_path, monkeypatch):
+    # the command line passes relative paths like cloud\cogs; links must still point at the files
+    (tmp_path / "cloud" / "cogs").mkdir(parents=True)
+    fake_nlcd(tmp_path / "cloud" / "cogs", 2025)
+    monkeypatch.chdir(tmp_path)
+    cogs = sorted(Path("cloud/cogs").glob("*.tiff"))
+    cn.build_catalog(cogs, Path("cloud/stac"))
+    collection = pystac.Collection.from_file(str(tmp_path / "cloud" / "stac" / "collection.json"))
+    for item in collection.get_items(recursive=True):
+        assert Path(item.assets["data"].get_absolute_href()).exists()
