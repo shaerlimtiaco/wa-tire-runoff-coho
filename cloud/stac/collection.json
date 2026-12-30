@@ -1,0 +1,451 @@
+{
+  "type": "Collection",
+  "id": "nlcd-fctimp-puget-sound",
+  "stac_version": "1.1.0",
+  "description": "Cloud-Optimized GeoTIFF copies of USGS Annual NLCD Collection 1 Fractional Impervious Surface for the Puget Sound, Skagit and Whatcom areas used in the coho salmon tire-runoff analysis.",
+  "links": [
+    {
+      "rel": "root",
+      "href": "./collection.json",
+      "type": "application/json",
+      "title": "Annual NLCD Fractional Impervious Surface, Puget Sound coho area"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.usgs.gov/centers/eros/science/annual-national-land-cover-database",
+      "title": "USGS Annual NLCD (public domain)"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1985-3a69c0b4/nlcd-fctimp-1985-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1985-761f2f3e/nlcd-fctimp-1985-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1986-3a69c0b4/nlcd-fctimp-1986-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1986-761f2f3e/nlcd-fctimp-1986-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1987-3a69c0b4/nlcd-fctimp-1987-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1987-761f2f3e/nlcd-fctimp-1987-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1988-3a69c0b4/nlcd-fctimp-1988-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1988-761f2f3e/nlcd-fctimp-1988-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1989-3a69c0b4/nlcd-fctimp-1989-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1989-761f2f3e/nlcd-fctimp-1989-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1990-3a69c0b4/nlcd-fctimp-1990-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1990-761f2f3e/nlcd-fctimp-1990-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1991-3a69c0b4/nlcd-fctimp-1991-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1991-761f2f3e/nlcd-fctimp-1991-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1992-3a69c0b4/nlcd-fctimp-1992-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1992-761f2f3e/nlcd-fctimp-1992-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1993-3a69c0b4/nlcd-fctimp-1993-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1993-761f2f3e/nlcd-fctimp-1993-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1994-3a69c0b4/nlcd-fctimp-1994-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1994-761f2f3e/nlcd-fctimp-1994-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1995-3a69c0b4/nlcd-fctimp-1995-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1995-761f2f3e/nlcd-fctimp-1995-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1996-3a69c0b4/nlcd-fctimp-1996-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1996-761f2f3e/nlcd-fctimp-1996-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1997-3a69c0b4/nlcd-fctimp-1997-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1997-761f2f3e/nlcd-fctimp-1997-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1998-3a69c0b4/nlcd-fctimp-1998-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1998-761f2f3e/nlcd-fctimp-1998-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1999-3a69c0b4/nlcd-fctimp-1999-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-1999-761f2f3e/nlcd-fctimp-1999-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2000-3a69c0b4/nlcd-fctimp-2000-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2000-761f2f3e/nlcd-fctimp-2000-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2001-3a69c0b4/nlcd-fctimp-2001-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2001-761f2f3e/nlcd-fctimp-2001-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2002-3a69c0b4/nlcd-fctimp-2002-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2002-761f2f3e/nlcd-fctimp-2002-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2003-3a69c0b4/nlcd-fctimp-2003-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2003-761f2f3e/nlcd-fctimp-2003-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2004-3a69c0b4/nlcd-fctimp-2004-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2004-761f2f3e/nlcd-fctimp-2004-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2005-3a69c0b4/nlcd-fctimp-2005-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2005-761f2f3e/nlcd-fctimp-2005-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2006-3a69c0b4/nlcd-fctimp-2006-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2006-761f2f3e/nlcd-fctimp-2006-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2007-3a69c0b4/nlcd-fctimp-2007-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2007-761f2f3e/nlcd-fctimp-2007-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2008-3a69c0b4/nlcd-fctimp-2008-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2008-761f2f3e/nlcd-fctimp-2008-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2009-3a69c0b4/nlcd-fctimp-2009-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2009-761f2f3e/nlcd-fctimp-2009-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2010-3a69c0b4/nlcd-fctimp-2010-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2010-761f2f3e/nlcd-fctimp-2010-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2011-3a69c0b4/nlcd-fctimp-2011-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2011-761f2f3e/nlcd-fctimp-2011-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2012-3a69c0b4/nlcd-fctimp-2012-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2012-761f2f3e/nlcd-fctimp-2012-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2013-3a69c0b4/nlcd-fctimp-2013-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2013-761f2f3e/nlcd-fctimp-2013-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2014-3a69c0b4/nlcd-fctimp-2014-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2014-761f2f3e/nlcd-fctimp-2014-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2015-3a69c0b4/nlcd-fctimp-2015-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2015-761f2f3e/nlcd-fctimp-2015-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2016-3a69c0b4/nlcd-fctimp-2016-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2016-761f2f3e/nlcd-fctimp-2016-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2017-3a69c0b4/nlcd-fctimp-2017-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2017-761f2f3e/nlcd-fctimp-2017-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2018-3a69c0b4/nlcd-fctimp-2018-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2018-761f2f3e/nlcd-fctimp-2018-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2019-3a69c0b4/nlcd-fctimp-2019-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2019-761f2f3e/nlcd-fctimp-2019-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2020-3a69c0b4/nlcd-fctimp-2020-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2020-761f2f3e/nlcd-fctimp-2020-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2021-3a69c0b4/nlcd-fctimp-2021-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2021-761f2f3e/nlcd-fctimp-2021-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2022-3a69c0b4/nlcd-fctimp-2022-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2022-761f2f3e/nlcd-fctimp-2022-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2023-3a69c0b4/nlcd-fctimp-2023-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2023-761f2f3e/nlcd-fctimp-2023-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2024-3a69c0b4/nlcd-fctimp-2024-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2024-761f2f3e/nlcd-fctimp-2024-761f2f3e.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2025-3a69c0b4/nlcd-fctimp-2025-3a69c0b4.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./nlcd-fctimp-2025-761f2f3e/nlcd-fctimp-2025-761f2f3e.json",
+      "type": "application/geo+json"
+    }
+  ],
+  "title": "Annual NLCD Fractional Impervious Surface, Puget Sound coho area",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -125.49823641876708,
+          45.790667984746804,
+          -120.39093128988141,
+          49.67888784456363
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "1985-01-01T00:00:00Z",
+          "2025-12-31T23:59:59Z"
+        ]
+      ]
+    }
+  },
+  "license": "other"
+}
