@@ -9,6 +9,7 @@ outputs/_patches_*.geojson
 
 # cloud-native copies (large; rebuilt with cloud_native.py)
 cloud/cogs/
+cloud/zarr/
 outputs/terrain/
 outputs/flowlines/
 rust/pitfill/target/
