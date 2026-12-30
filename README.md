@@ -121,6 +121,36 @@ Juanita Creek's small watershed (0.5 sq mi) looked suspicious too, but it passed
 
 **Two downloads.** MRLC limits each download to 100,000 km², so the region came in two pieces: Puget Sound, then Skagit and Whatcom counties. My first run left out 13 crossings from Mount Vernon to Blaine with no data at all; that's how I found the gap. The script now takes several rasters and measures each watershed in whichever one covers it best.
 
+## Checking the watersheds from raw elevation data
+
+The watershed outlines above come from USGS NLDI. To check them independently, `terrain.py` draws each watershed again from bare-earth elevation alone and compares the two.
+
+**How it works:**
+1. Reads the USGS 3DEP 1/3 arc-second elevation tiles straight from their Cloud-Optimized GeoTIFFs on public AWS S3, without downloading whole files, and reprojects them to UTM zone 10N at 10 m.
+2. Fills pits so water can always flow downhill to an edge (priority-flood with a small slope across flats; Barnes et al. 2014).
+3. Points each cell at its steepest downhill neighbor (D8) and counts how many cells drain through each cell.
+4. Moves the crossing onto the nearby stream cell with the most flow, collects every cell that drains to it, and turns that area into a polygon.
+5. Compares it with the NLDI outline: area ratio, and overlap (shared area ÷ combined area; 1.0 is a perfect match).
+
+**The first run found digital dams.** Three of the five busiest crossings came back with watersheds under 0.1 km². A bare-earth elevation model shows the highway embankment but not the culvert underneath, so the road looks like a dam and the stream "ends" at the freeway. The fix is **hydro-enforcement**: carving the NHDPlus stream lines (from NLDI) 20 m into the elevation model so water can pass through the embankment.
+
+| Crossing | No stream burning | With stream burning | NLDI |
+|---|---|---|---|
+| Hylebos Creek | 0.09 km², overlap 0.00 | **47.57 km², overlap 0.82** | 46.99 km² |
+| West Hylebos Creek | 34.81 km², overlap 0.65 | 26.75 km², overlap 0.82 | 23.84 km² |
+| Richards Creek | 40.50 km², overlap 0.76 | 40.53 km², overlap 0.76 | 32.80 km² |
+| Wapato Creek | 0.02 km², overlap 0.00 | 11.40 km², overlap 0.45 | 15.04 km² |
+| North Creek | 4.72 km², overlap 0.27 | 4.72 km², overlap 0.27 | 15.01 km² |
+| **Median** | overlap 0.27, area ratio 0.31 | **overlap 0.76, area ratio 1.01** | |
+
+**Snapping: a fix that made things worse.** Diagnostics showed most crossings sit within 10 m of the mapped stream, yet snapping moved them over 100 m. I tried snapping to the *nearest* burned stream cell instead of the one with the most flow. Wapato and Richards then collapsed to 0 km² and the median overlap fell back to 0.27. The reason: NHDPlus lines are mapped at 1:100,000, so in places the line runs tens of meters beside the real valley floor. Even carved 20 m down, that trench is higher than the real channel next to it, water leaves it, and the nearest trench cell drains almost nothing. Snapping to the most flow follows where water actually runs in the elevation model, so it stays the default. `--snap nearest` keeps the other rule for comparison.
+
+**What's still off:**
+- **Wapato Creek** runs through flat farmland and ditches in the Fife valley. On nearly flat ground, small elevation errors decide where water goes, and ditches and pumps move water in ways the terrain doesn't show.
+- **North Creek** gives the same 4.7 km² whether streams are burned or not, and with either snapping rule. Since nothing in the method moves it, the difference likely lies outside it: the crossing may sit on a branch rather than the main stem, or NLDI's basin may include area connected by storm pipes. I haven't confirmed which.
+
+Outputs: `outputs/terrain_vs_nldi.csv` and `outputs/terrain_watersheds.geojson`; `--no-burn` and `--snap nearest` runs write separate files.
+
 ## Limits (read before quoting the results)
 
 - **A crossing is a stand-in for runoff.** Roads also drain to streams through storm pipes and outfalls away from the crossings. This project doesn't use WSDOT's stormwater outfall data.
@@ -133,7 +163,7 @@ Juanita Creek's small watershed (0.5 sq mi) looked suspicious too, but it passed
 
 ## Tests
 
-`pytest -v` runs 52 tests on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
+`pytest -v` runs 76 tests on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
 
 - Breaking road lines at milepost gaps
 - Finding crossings, and finding none where a stream passes through a gap
@@ -147,6 +177,8 @@ Juanita Creek's small watershed (0.5 sq mi) looked suspicious too, but it passed
 - The final ranking
 - Matching crossings to barriers (confirmed, likely, review, too far, wrong route, no milepost)
 - Watershed impervious cover: band edges, skipping no-data pixels, eo-toolkit patch areas against a pixel count, choosing between two rasters, leaving out name mismatches, and the outline check
+- Cloud-Optimized GeoTIFFs and STAC: lossless conversion, overviews that never invent values, catalog dates and footprints, skipping sidecar files
+- Terrain: filling pits and flats, flow directions and accumulation on a made-up valley, a made-up highway embankment that cuts off the watershed until the stream is burned through it, and both snapping rules
 
 I broke each of 21 rules on purpose to confirm a test fails. Two broken rules slipped through at first, own-route mileposts and the 200 m limit, so I strengthened those tests until they caught them. The tests also found two crashes: a route with no coho streams, and a run where no crossing matched a barrier.
 
@@ -160,6 +192,8 @@ I broke each of 21 rules on purpose to confirm a test fails. Two broken rules sl
 | `coho_streamsize.py` | Adds drainage area and checks; ranks small streams |
 | `coho_barriers.py` | Matches crossings to fish passage barriers; lists "fix both" candidates |
 | `coho_basins.py` | Measures impervious cover in each crossing's watershed; ranks by band, then traffic |
+| `cloud_native.py` | Converts NLCD rasters to Cloud-Optimized GeoTIFFs and builds a STAC catalog |
+| `terrain.py` | Draws watersheds from 3DEP elevation on AWS and compares them with NLDI |
 | `map.html` | Interactive map of the crossings and their watersheds, shaded by paved share |
 | `nldi_check.py` | Diagnostic: prints raw USGS NLDI answers for one crossing |
 | `tests/` | Automated tests |
@@ -174,6 +208,7 @@ python coho_traffic.py
 python coho_streamsize.py
 python coho_barriers.py
 python coho_basins.py --impervious south.tiff north.tiff
+python terrain.py --top 5
 pytest -v
 ```
 
@@ -188,5 +223,7 @@ The scripts expect `wa-highway-lrs` and `wa-highway-emissions` in folders next t
 - USGS: Network-Linked Data Index (NLDI) and NHDPlus version 2 flowline attributes; NLDI basin outlines
 - USGS / MRLC: Annual NLCD Collection 1 Fractional Impervious Surface, 2025
 - Center for Watershed Protection: Impervious Cover Model
+- USGS 3DEP 1/3 arc-second elevation, Cloud-Optimized GeoTIFFs on AWS (prd-tnm)
+- Barnes, Lehman and Mulla (2014), priority-flood depression filling
 - LeoTrek eo-toolkit: raster-to-polygon feature extraction
 - Background: Washington Department of Ecology, WDFW and USGS 6PPD-quinone pages; University of Washington (2020)
