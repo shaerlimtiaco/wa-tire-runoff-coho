@@ -288,8 +288,14 @@ def load_nldi(comid, cache_dir=BASIN_CACHE):
     return shape(transform_geom("EPSG:4326", UTM, geom))
 
 
-def delineate(lon, lat, nldi_utm, flowlines_utm=(), buffer_m=1000, burn_depth=20.0, snap_cells=10):
-    """Delineate the watershed above (lon, lat) from 3DEP, using the NLDI outline (plus a buffer) to size the DEM."""
+def delineate(lon, lat, nldi_utm, flowlines_utm=(), buffer_m=1000, burn_depth=20.0, snap_cells=10, snap="flow"):
+    """Delineate the watershed above (lon, lat) from 3DEP, using the NLDI outline (plus a buffer) to size the DEM.
+
+    snap="flow" (default) moves the crossing to the burned stream cell with the most flow nearby:
+    it finds where water actually runs in the DEM. snap="nearest" uses the closest burned cell,
+    which fails where the 1:100,000-scale NHDPlus line runs beside the real valley floor, because
+    water leaves the burned trench there and the nearest trench cell carries almost nothing.
+    """
     box_deg = shape(transform_geom(UTM, "EPSG:4326", mapping(nldi_utm.buffer(buffer_m)))).bounds
     dem, transform = read_dem(box_deg)
     dem, streams = burn_streams(dem, transform, list(flowlines_utm), depth=burn_depth)
@@ -298,8 +304,11 @@ def delineate(lon, lat, nldi_utm, flowlines_utm=(), buffer_m=1000, burn_depth=20
     acc = flow_accumulation(filled, receivers)
     x, y = Transformer.from_crs("EPSG:4326", UTM, always_xy=True).transform(lon, lat)
     row0, col0 = rowcol(transform, x, y)
-    snapped = snap_to_stream(acc, int(row0), int(col0), streams, radius_cells=snap_cells) if streams.any() else None
-    row, col = snapped if snapped else snap_to_flow(acc, int(row0), int(col0), radius_cells=snap_cells)
+    mask = streams if streams.any() else None
+    snapped = None
+    if snap == "nearest" and mask is not None:
+        snapped = snap_to_stream(acc, int(row0), int(col0), mask, radius_cells=snap_cells)
+    row, col = snapped or snap_to_flow(acc, int(row0), int(col0), radius_cells=snap_cells, stream_mask=mask)
     shed = mask_to_polygon(catchment(filled, receivers, row, col), transform)
     lines = list(flowlines_utm)
     diagnostics = {
@@ -317,6 +326,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--top", type=int, default=5, help="how many of the top-ranked watersheds to delineate")
     parser.add_argument("--no-burn", action="store_true", help="skip stream burning, to see the digital-dam effect")
+    parser.add_argument("--snap", choices=["flow", "nearest"], default="flow",
+                        help="flow: most flow nearby (default); nearest: closest burned stream cell")
     args = parser.parse_args(argv)
 
     ranked = pd.read_csv(OUT / "coho_priority_impervious.csv").drop_duplicates("comid").head(args.top)
@@ -327,8 +338,9 @@ def main(argv=None):
         lines = [] if args.no_burn else [
             shape(transform_geom("EPSG:4326", UTM, f["geometry"]))
             for f in upstream_flowlines(crossing["comid"])["features"]]
-        shed, dem, _transform, diag = delineate(crossing["lon"], crossing["lat"], nldi, lines)
+        shed, dem, _transform, diag = delineate(crossing["lon"], crossing["lat"], nldi, lines, snap=args.snap)
         result = {"stream": crossing["stream"], "comid": int(crossing["comid"]), "burned": not args.no_burn,
+                  "snap": args.snap,
                   "stream_lines": len(lines), **compare(shed, nldi), **diag,
                   "dem_cells": int(np.isfinite(dem).sum()), "seconds": round(time.perf_counter() - start, 1)}
         rows.append(result)
@@ -336,9 +348,10 @@ def main(argv=None):
                          "geometry": transform_geom(UTM, "EPSG:4326", mapping(shed))})
         print(f"  {result['stream']}: DEM {result['dem_km2']:.2f} km2 vs NLDI {result['nldi_km2']:.2f} km2, "
               f"overlap {result['overlap_iou']:.2f} | crossing {result['nearest_stream_m']} m from mapped stream, "
-              f"snapped {result['snap_m']} m, on stream: {result['snapped_on_stream']} ({result['seconds']} s)")
+              f"snapped {result['snap_m']} m, on stream: {result['snapped_on_stream']}, "
+              f"{result['upstream_cells'] * CELL * CELL / 1e6:.2f} km2 drains there ({result['seconds']} s)")
     table = pd.DataFrame(rows)
-    suffix = "_noburn" if args.no_burn else ""
+    suffix = ("_noburn" if args.no_burn else "") + ("_nearest" if args.snap == "nearest" else "")
     table.to_csv(OUT / f"terrain_vs_nldi{suffix}.csv", index=False)
     (OUT / f"terrain_watersheds{suffix}.geojson").write_text(
         json.dumps({"type": "FeatureCollection", "features": features}), encoding="utf-8")
