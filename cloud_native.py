@@ -140,9 +140,16 @@ def build_catalog(cog_paths, out_dir):
 
 
 def find_nlcd(folders, years=None):
+    """List the NLCD rasters in `folders`, optionally only for some years.
+
+    Only .tif and .tiff files count. GIS programs leave sidecar files next to rasters
+    (for example "...tiff.aux.xml" with cached statistics), and those are skipped.
+    """
     found = []
     for folder in folders:
-        for path in sorted(Path(folder).glob("Annual_NLCD_*.tif*")):
+        for path in sorted(Path(folder).glob("Annual_NLCD_*")):
+            if path.suffix.lower() not in {".tif", ".tiff"} or not NLCD_NAME.search(path.name):
+                continue
             if years is None or parse_nlcd_name(path)["year"] in years:
                 found.append(path)
     return found

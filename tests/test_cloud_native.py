@@ -92,3 +92,12 @@ def test_catalog_covers_all_years_with_relative_links(tmp_path):
     href = item_json["assets"]["data"]["href"]
     assert not href.startswith("/") and ":" not in href  # relative, so the catalog can move
     assert (next((tmp_path / "stac").rglob("nlcd-*.json")).parent / href).resolve().exists()
+
+
+def test_find_nlcd_skips_sidecar_files_and_filters_years(tmp_path):
+    keep = fake_nlcd(tmp_path, 2025)
+    fake_nlcd(tmp_path, 1985)
+    (tmp_path / (keep.name + ".aux.xml")).write_text("<PAMDataset/>")  # sidecar a GIS program leaves behind
+    (tmp_path / "Annual_NLCD_FctImp_2025_notes.txt").write_text("not a raster")
+    assert cn.find_nlcd([tmp_path]) == sorted(tmp_path.glob("Annual_NLCD_FctImp_*_CU_C1V2_*.tiff"))
+    assert cn.find_nlcd([tmp_path], years={2025}) == [keep]
