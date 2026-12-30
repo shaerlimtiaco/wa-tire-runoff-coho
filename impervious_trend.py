@@ -203,18 +203,31 @@ def main(argv=None):
     change["rank"] = change["comid"].map({c: i + 1 for i, c in enumerate(order)})
     change = change.sort_values("rank")
     trends.to_csv(OUT / "impervious_trend.csv", index=False)
+
+    for t in THRESHOLDS:
+        change[f"year_reached_{int(t)}"] = change[f"year_reached_{int(t)}"].astype("Int64")
     change.to_csv(OUT / "impervious_change.csv", index=False)
 
-    print(f"\n{len(change)} watersheds, {change['first_year'].min()}-{change['last_year'].max()}")
+    first, last = int(change["first_year"].min()), int(change["last_year"].max())
+    print(f"\n{len(change)} watersheds, {first}-{last}")
     print(f"Median change: {change['change_pts'].median():+.1f} percentage points")
     moved = change[change["band_first"] != change["band_last"]]
     print(f"Watersheds that moved into a worse Impervious Cover Model band: {len(moved)}")
     print(moved.groupby(["band_first", "band_last"]).size().to_string())
-    cols = ["stream", "pct_first", "pct_last", "change_pts", "year_reached_10", "year_reached_25"]
-    print("\nTop-ranked watersheds:")
-    print(change[cols].head(15).to_string(index=False))
+    for t in THRESHOLDS:
+        col = change[f"year_reached_{int(t)}"]
+        print(f"{int(t)}%+ paved: {(col == first).sum()} already by {first}, "
+              f"{((col > first) & col.notna()).sum()} crossed since, {col.isna().sum()} still below")
+
+    def when(year):
+        return "-" if pd.isna(year) else (f"by {first}" if year == first else str(int(year)))
+
+    table = change.assign(**{c: change[c].map(when) for c in ("year_reached_10", "year_reached_25")})
+    cols = ["comid", "stream", "pct_first", "pct_last", "change_pts", "year_reached_10", "year_reached_25"]
+    print(f"\nTop-ranked watersheds (percent paved {first} and {last}):")
+    print(table[cols].head(15).to_string(index=False))
     print("\nBiggest increases:")
-    print(change.sort_values("change_pts", ascending=False)[cols].head(10).to_string(index=False))
+    print(table.sort_values("change_pts", ascending=False)[cols].head(10).to_string(index=False))
     print("\nWrote outputs/impervious_trend.csv and outputs/impervious_change.csv")
 
 

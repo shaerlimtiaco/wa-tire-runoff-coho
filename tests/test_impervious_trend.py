@@ -165,7 +165,9 @@ def test_main_end_to_end(tmp_path, monkeypatch, capsys):
     trend = pd.read_csv("outputs/impervious_trend.csv")
     assert len(trend) == 6
     assert (tmp_path / "cloud" / "zarr").is_dir()
-    assert "Median change: +25.0" in capsys.readouterr().out
+    printed = capsys.readouterr().out
+    assert "Median change: +25.0" in printed
+    assert "25%+ paved: 0 already by 1985, 2 crossed since, 0 still below" in printed
 
 
 def test_best_cube_keeps_the_first_tile_on_a_tie(tmp_path):

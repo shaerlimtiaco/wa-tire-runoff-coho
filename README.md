@@ -121,6 +121,36 @@ Juanita Creek's small watershed (0.5 sq mi) looked suspicious too, but it passed
 
 **Two downloads.** MRLC limits each download to 100,000 km², so the region came in two pieces: Puget Sound, then Skagit and Whatcom counties. My first run left out 13 crossings from Mount Vernon to Blaine with no data at all; that's how I found the gap. The script now takes several rasters and measures each watershed in whichever one covers it best.
 
+## 41 years of paving (1985–2025)
+
+`cloud_native.py` turns all 82 NLCD rasters (41 years × 2 downloads) into Cloud-Optimized GeoTIFFs (6.9 GB → 0.6 GB, lossless) and a STAC catalog validated against the official schemas. `impervious_trend.py` then reads that catalog, stacks each download's years into one lazy xarray/dask cube, saves it as Zarr (chunks that hold all 41 years for one patch of ground) and measures the mean impervious cover of every watershed in every year.
+
+| | |
+| --- | --- |
+| Watersheds measured | 173 |
+| Median change, 1985 → 2025 | **+3.2 percentage points** |
+| Moved into a worse Impervious Cover Model band | **39** |
+| sensitive → impacted | 23 |
+| impacted → non-supporting | 14 |
+| sensitive → non-supporting | 2 |
+
+Examples (`outputs/impervious_change.csv` has every watershed):
+
+| Stream | 1985 | 2025 | Change |
+| --- | --- | --- | --- |
+| Spring Brook Creek | 43.8% | 68.6% | +24.8 |
+| Lewis Creek (crossed 25% in 1998) | 8.8% | 29.1% | +20.3 |
+| Hylebos Creek | 25.2% | 40.8% | +15.6 |
+| Anderson Creek (crossed 10% in 2010) | 1.6% | 17.3% | +15.7 |
+
+Some names (North Creek, Clover Creek, unnamed streams) belong to more than one stream, so the outputs identify each watershed by its NHDPlus COMID.
+
+**Cross-check.** The 2025 values match the one-year measurement earlier in this README (North Creek 47.1%, Richards Creek 42.7%), so the cube reproduces the original method.
+
+**A bug this step caught.** The first run couldn't open any COG: the STAC links pointed inside each item's folder instead of at `cloud/cogs`. Schema validation passed because it checks a link's format, not whether the file exists. Built from relative paths, the links were joined twice; `cloud_native.py` now resolves paths first, and a test builds the catalog the way the command line does and opens every link.
+
+**Limits.** Annual NLCD's earliest years are modeled back from later imagery, so 1985–1990 values are less certain than recent ones. A watershed's mean can rise when development spreads anywhere upstream, not only near the crossing.
+
 ## Checking the watersheds from raw elevation data
 
 The watershed outlines above come from USGS NLDI. To check them independently, `terrain.py` draws each watershed again from bare-earth elevation alone and compares the two.
@@ -182,7 +212,7 @@ python rust_fill.py --real
 
 ## Tests
 
-`pytest -v` runs 78 tests, plus 4 Rust tests (`cargo test`) on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
+`pytest -v` runs 92 tests, plus 4 Rust tests (`cargo test`) on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
 
 - Breaking road lines at milepost gaps
 - Finding crossings, and finding none where a stream passes through a gap
@@ -199,6 +229,7 @@ python rust_fill.py --real
 - Cloud-Optimized GeoTIFFs and STAC: lossless conversion, overviews that never invent values, catalog dates and footprints, skipping sidecar files
 - Terrain: filling pits and flats, flow directions and accumulation on a made-up valley, a made-up highway embankment that cuts off the watershed until the stream is burned through it, and both snapping rules
 - Rust pit filler: gives exactly the same answer as the Python version
+- 41-year cube: STAC to lazy cube, Zarr round trip, hand-computed yearly means, no-data handling, agreement with the one-year method, choosing between downloads, threshold years, and STAC links built from relative paths
 
 I broke each of 21 rules on purpose to confirm a test fails. Two broken rules slipped through at first, own-route mileposts and the 200 m limit, so I strengthened those tests until they caught them. The tests also found two crashes: a route with no coho streams, and a run where no crossing matched a barrier.
 
@@ -213,6 +244,7 @@ I broke each of 21 rules on purpose to confirm a test fails. Two broken rules sl
 | `coho_barriers.py` | Matches crossings to fish passage barriers; lists "fix both" candidates |
 | `coho_basins.py` | Measures impervious cover in each crossing's watershed; ranks by band, then traffic |
 | `cloud_native.py` | Converts NLCD rasters to Cloud-Optimized GeoTIFFs and builds a STAC catalog |
+| `impervious_trend.py` | Stacks 41 years of COGs into Zarr cubes and measures paving change per watershed |
 | `rust/pitfill/` | Rust port of the pit-filling step |
 | `rust_fill.py` | Checks that the Rust and Python pit fillers agree and times both |
 | `terrain.py` | Draws watersheds from 3DEP elevation on AWS and compares them with NLDI |
@@ -230,6 +262,9 @@ python coho_traffic.py
 python coho_streamsize.py
 python coho_barriers.py
 python coho_basins.py --impervious south.tiff north.tiff
+python cloud_native.py cog data/nlcd data/nlcd_north --out cloud/cogs
+python cloud_native.py stac cloud/cogs --out cloud/stac
+python impervious_trend.py
 python terrain.py --top 5
 pytest -v
 ```
@@ -243,7 +278,7 @@ The scripts expect `wa-highway-lrs` and `wa-highway-emissions` in folders next t
 - WDFW and NWIFC: Statewide Washington Integrated Fish Distribution (SWIFD), coho layer
 - WSDOT: AllStateRoutePoints; traffic and truck counts through wa-highway-emissions
 - USGS: Network-Linked Data Index (NLDI) and NHDPlus version 2 flowline attributes; NLDI basin outlines
-- USGS / MRLC: Annual NLCD Collection 1 Fractional Impervious Surface, 2025
+- USGS / MRLC: Annual NLCD Collection 1 Fractional Impervious Surface, 1985–2025
 - Center for Watershed Protection: Impervious Cover Model
 - USGS 3DEP 1/3 arc-second elevation, Cloud-Optimized GeoTIFFs on AWS (prd-tnm)
 - Barnes, Lehman and Mulla (2014), priority-flood depression filling
