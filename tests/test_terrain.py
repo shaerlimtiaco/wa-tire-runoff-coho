@@ -90,3 +90,57 @@ def test_compare_identical_and_half_overlap():
     half = tr.compare(box(0, 0, 1000, 500), a)
     assert half["area_ratio"] == pytest.approx(0.5)
     assert half["overlap_iou"] == pytest.approx(0.5)
+
+
+def dammed_valley():
+    """The valley again, with a road embankment across it (row 12) whose lowest point is off to
+    the side (column 3). Water overtops the side, not the culvert at the centre."""
+    dem = valley()
+    dem[12, 1:-1] = 200.0
+    dem[12, 3] = 150.0
+    return dem
+
+
+def stream_line(transform, rows=21, col=10):
+    """The mapped stream down the centre of the valley, as a line in map coordinates."""
+    from rasterio.transform import xy
+    from shapely.geometry import LineString
+    return LineString([xy(transform, 1, col), xy(transform, rows - 2, col)])
+
+
+def test_burn_lowers_only_cells_on_the_stream():
+    transform = from_origin(0, 210, 10, 10)
+    dem = dammed_valley()
+    burned, mask = tr.burn_streams(dem, transform, [stream_line(transform)], depth=10)
+    assert mask[12, 10] and mask[5, 10] and not mask[5, 3]
+    assert burned[12, 10] == pytest.approx(dem[12, 10] - 10)
+    assert np.array_equal(burned[~mask], dem[~mask])
+
+
+def test_digital_dam_cuts_off_the_watershed_and_burning_restores_it():
+    transform = from_origin(0, 210, 10, 10)
+    dem = dammed_valley()
+    below_dam = (14, 10)
+
+    filled = tr.priority_flood_fill(dem)
+    receivers = tr.d8_receivers(filled)
+    unburned = tr.catchment(filled, receivers, *below_dam)
+    assert unburned[1:12, :].sum() == 0  # the embankment blocks everything upstream
+
+    burned, mask = tr.burn_streams(dem, transform, [stream_line(transform)], depth=150)
+    filled = tr.priority_flood_fill(burned)
+    receivers = tr.d8_receivers(filled)
+    acc = tr.flow_accumulation(filled, receivers)
+    row, col = tr.snap_to_flow(acc, *below_dam, radius_cells=2, stream_mask=mask)
+    restored = tr.catchment(filled, receivers, row, col)
+    assert restored[1:12, 1:-1].sum() >= 0.9 * 11 * 19  # the valley above the road drains through the culvert
+
+
+def test_snap_prefers_stream_cells_over_a_busier_ditch():
+    acc = np.zeros((9, 9))
+    acc[4, 1] = 500  # roadside ditch with lots of flow
+    acc[4, 6] = 100  # the real stream
+    stream = np.zeros((9, 9), dtype=bool)
+    stream[:, 6] = True
+    assert tr.snap_to_flow(acc, 4, 4, radius_cells=4) == (4, 1)
+    assert tr.snap_to_flow(acc, 4, 4, radius_cells=4, stream_mask=stream) == (4, 6)

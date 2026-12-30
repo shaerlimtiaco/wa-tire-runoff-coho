@@ -6,7 +6,10 @@ Steps for one crossing:
 2. Reproject to UTM zone 10N (metres) on a 10 m grid.
 3. Hydro-condition: fill sinks with a priority-flood so every cell can drain to the edge.
 4. Flow direction (D8: each cell drains to its steepest downhill neighbour) and flow accumulation.
-5. Snap the crossing to the strongest flow path nearby, and collect every cell that drains to it.
+   Before filling, the NHDPlus stream lines are "burned" into the DEM (hydro-enforcement). Bare-earth
+   elevation models show highway embankments as solid walls, because the culverts under them are
+   invisible, so without burning, water appears dammed behind the road ("digital dams").
+5. Snap the crossing to the strongest burned stream cell nearby, and collect every cell that drains to it.
 6. Compare that watershed with the NLDI outline (area ratio and overlap).
 
 Run (from the repo folder, after coho_basins.py has cached the NLDI outlines):
@@ -23,17 +26,20 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import rasterio
+import requests
 from pyproj import Transformer
 from rasterio.enums import Resampling
-from rasterio.features import shapes
+from rasterio.features import rasterize, shapes
 from rasterio.merge import merge
+from rasterio.transform import rowcol
 from rasterio.warp import calculate_default_transform, reproject, transform_geom
 from shapely.geometry import mapping, shape
-from shapely.ops import transform as shapely_transform
 from shapely.ops import unary_union
 
 OUT = Path("outputs")
 BASIN_CACHE = OUT / "basins"
+FLOWLINE_CACHE = OUT / "flowlines"
+NLDI = "https://api.water.usgs.gov/nldi/linked-data"
 DEM_CACHE = OUT / "terrain"
 UTM = "EPSG:26910"  # NAD83 / UTM zone 10N, metres
 CELL = 10.0
@@ -90,6 +96,36 @@ def read_dem(bounds_deg, dst_crs=UTM, cell=CELL):
 
 
 # ---------- 3. hydro-conditioning ----------
+
+def upstream_flowlines(comid, cache_dir=FLOWLINE_CACHE, distance_km=100):
+    """NHDPlus stream lines upstream of a COMID (the stream itself and its tributaries), from NLDI, cached."""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    path = cache_dir / f"{int(comid)}.geojson"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    r = requests.get(f"{NLDI}/comid/{int(comid)}/navigation/UT/flowlines",
+                     params={"distance": distance_km}, timeout=120)
+    r.raise_for_status()
+    data = r.json()
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return data
+
+
+def burn_streams(dem, transform, lines, depth=10.0):
+    """Lower the DEM along stream lines so water follows the mapped streams through road embankments.
+
+    `lines` are shapely geometries in the DEM's coordinate system. Returns the burned DEM and the
+    boolean stream mask. No-data cells stay no-data.
+    """
+    if not lines:
+        return dem.copy(), np.zeros(dem.shape, dtype=bool)
+    mask = rasterize([(g, 1) for g in lines], out_shape=dem.shape, transform=transform,
+                     fill=0, all_touched=True, dtype="uint8").astype(bool)
+    mask &= np.isfinite(dem)
+    burned = dem.copy()
+    burned[mask] -= depth
+    return burned, mask
+
 
 def priority_flood_fill(dem, epsilon=1e-4):
     """Fill sinks so every cell has a downhill path to the edge of the data (Barnes et al. 2014).
@@ -175,12 +211,18 @@ def flow_accumulation(filled, receivers):
 
 # ---------- 5. watershed above a point ----------
 
-def snap_to_flow(acc, row, col, radius_cells=5):
-    """Move a point to the cell with the most flow within `radius_cells` (crossings rarely sit exactly on the grid's stream)."""
+def snap_to_flow(acc, row, col, radius_cells=5, stream_mask=None):
+    """Move a point to the cell with the most flow within `radius_cells` (crossings rarely sit exactly on the grid's stream).
+
+    With a `stream_mask`, only burned stream cells are candidates, so the point can't land on a
+    roadside ditch that happens to carry more flow nearby.
+    """
     rows, cols = acc.shape
     r0, r1 = max(0, row - radius_cells), min(rows, row + radius_cells + 1)
     c0, c1 = max(0, col - radius_cells), min(cols, col + radius_cells + 1)
-    window = acc[r0:r1, c0:c1]
+    window = acc[r0:r1, c0:c1].astype("float64")
+    if stream_mask is not None and stream_mask[r0:r1, c0:c1].any():
+        window = np.where(stream_mask[r0:r1, c0:c1], window, -1)
     wr, wc = np.unravel_index(np.argmax(window), window.shape)
     return r0 + wr, c0 + wc
 
@@ -227,17 +269,18 @@ def load_nldi(comid, cache_dir=BASIN_CACHE):
     return shape(transform_geom("EPSG:4326", UTM, geom))
 
 
-def delineate(lon, lat, nldi_utm, buffer_m=1000):
+def delineate(lon, lat, nldi_utm, flowlines_utm=(), buffer_m=1000, burn_depth=20.0, snap_cells=10):
     """Delineate the watershed above (lon, lat) from 3DEP, using the NLDI outline (plus a buffer) to size the DEM."""
-    to_deg = Transformer.from_crs(UTM, "EPSG:4326", always_xy=True).transform
-    box_deg = shapely_transform(to_deg, nldi_utm.buffer(buffer_m)).bounds
+    box_deg = shape(transform_geom(UTM, "EPSG:4326", mapping(nldi_utm.buffer(buffer_m)))).bounds
     dem, transform = read_dem(box_deg)
+    dem, streams = burn_streams(dem, transform, list(flowlines_utm), depth=burn_depth)
     filled = priority_flood_fill(dem)
     receivers = d8_receivers(filled)
     acc = flow_accumulation(filled, receivers)
     x, y = Transformer.from_crs("EPSG:4326", UTM, always_xy=True).transform(lon, lat)
-    col, row = ~transform * (x, y)
-    row, col = snap_to_flow(acc, int(row), int(col))
+    row, col = rowcol(transform, x, y)
+    row, col = snap_to_flow(acc, int(row), int(col), radius_cells=snap_cells,
+                            stream_mask=streams if streams.any() else None)
     shed = mask_to_polygon(catchment(filled, receivers, row, col), transform)
     return shed, dem, transform
 
@@ -245,6 +288,7 @@ def delineate(lon, lat, nldi_utm, buffer_m=1000):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--top", type=int, default=5, help="how many of the top-ranked watersheds to delineate")
+    parser.add_argument("--no-burn", action="store_true", help="skip stream burning, to see the digital-dam effect")
     args = parser.parse_args(argv)
 
     ranked = pd.read_csv(OUT / "coho_priority_impervious.csv").drop_duplicates("comid").head(args.top)
@@ -252,8 +296,12 @@ def main(argv=None):
     for _, crossing in ranked.iterrows():
         start = time.perf_counter()
         nldi = load_nldi(crossing["comid"])
-        shed, dem, _transform = delineate(crossing["lon"], crossing["lat"], nldi)
-        result = {"stream": crossing["stream"], "comid": int(crossing["comid"]), **compare(shed, nldi),
+        lines = [] if args.no_burn else [
+            shape(transform_geom("EPSG:4326", UTM, f["geometry"]))
+            for f in upstream_flowlines(crossing["comid"])["features"]]
+        shed, dem, _transform = delineate(crossing["lon"], crossing["lat"], nldi, lines)
+        result = {"stream": crossing["stream"], "comid": int(crossing["comid"]), "burned": not args.no_burn,
+                  "stream_lines": len(lines), **compare(shed, nldi),
                   "dem_cells": int(np.isfinite(dem).sum()), "seconds": round(time.perf_counter() - start, 1)}
         rows.append(result)
         features.append({"type": "Feature", "properties": result,
@@ -261,12 +309,13 @@ def main(argv=None):
         print(f"  {result['stream']}: DEM {result['dem_km2']:.2f} km2 vs NLDI {result['nldi_km2']:.2f} km2, "
               f"overlap {result['overlap_iou']:.2f} ({result['seconds']} s)")
     table = pd.DataFrame(rows)
-    table.to_csv(OUT / "terrain_vs_nldi.csv", index=False)
-    (OUT / "terrain_watersheds.geojson").write_text(
+    suffix = "_noburn" if args.no_burn else ""
+    table.to_csv(OUT / f"terrain_vs_nldi{suffix}.csv", index=False)
+    (OUT / f"terrain_watersheds{suffix}.geojson").write_text(
         json.dumps({"type": "FeatureCollection", "features": features}), encoding="utf-8")
     print(f"\nMedian overlap with NLDI: {table['overlap_iou'].median():.2f}; "
           f"median area ratio: {table['area_ratio'].median():.2f}")
-    print("Wrote outputs/terrain_vs_nldi.csv and outputs/terrain_watersheds.geojson")
+    print(f"Wrote outputs/terrain_vs_nldi{suffix}.csv and outputs/terrain_watersheds{suffix}.geojson")
 
 
 if __name__ == "__main__":

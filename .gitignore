@@ -10,3 +10,4 @@ outputs/_patches_*.geojson
 # cloud-native copies (large; rebuilt with cloud_native.py)
 cloud/cogs/
 outputs/terrain/
+outputs/flowlines/
