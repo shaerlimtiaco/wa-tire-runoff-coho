@@ -87,7 +87,7 @@
   ],
   "assets": {
     "data": {
-      "href": "cloud/cogs/Annual_NLCD_FctImp_1999_CU_C1V2_3a69c0b4-d754-4656-a321-0f1e6be9deee.tif",
+      "href": "../../cogs/Annual_NLCD_FctImp_1999_CU_C1V2_3a69c0b4-d754-4656-a321-0f1e6be9deee.tif",
       "type": "image/tiff; application=geotiff; profile=cloud-optimized",
       "title": "Fractional impervious surface (percent, 0-100; values above 100 are no data)",
       "roles": [
