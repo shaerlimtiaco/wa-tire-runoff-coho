@@ -1,0 +1,11 @@
+[package]
+name = "pitfill"
+version = "0.1.0"
+edition = "2021"
+description = "Priority-flood pit filling (Barnes et al. 2014), a Rust port of terrain.priority_flood_fill"
+
+# No dependencies on purpose: builds offline with the standard library only.
+[dependencies]
+
+[profile.release]
+opt-level = 3

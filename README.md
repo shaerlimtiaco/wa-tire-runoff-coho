@@ -151,6 +151,25 @@ The watershed outlines above come from USGS NLDI. To check them independently, `
 
 Outputs: `outputs/terrain_vs_nldi.csv` and `outputs/terrain_watersheds.geojson`; `--no-burn` and `--snap nearest` runs write separate files.
 
+### Pit filling in Rust
+
+Pit filling (step 2) is the slowest step, because it visits every cell one at a time through a priority queue. `rust/pitfill` is a line-by-line Rust port of `priority_flood_fill`. It visits cells in exactly the same order (same neighbor order, same tie-breaking), so the two give identical answers, and `rust_fill.py` checks that before timing them.
+
+| Elevation grid | Python | Rust | Speedup | Biggest difference |
+|---|---|---|---|---|
+| Real 3DEP around Wapato Creek (804,000 cells) | 5.05 s | 0.108 s | 47× | 0 m |
+| Made-up terrain with pits (2,250,000 cells) | 15.95 s | 0.345 s | 46× | 0 m |
+
+Timed on a Windows 10 desktop; the Rust time covers the fill only, not reading and writing the grid. The Rust code uses only the standard library, and GitHub Actions runs its tests and the Python-vs-Rust match test on every push.
+
+```
+cd rust/pitfill
+cargo test --release
+cargo build --release
+cd ../..
+python rust_fill.py --real
+```
+
 ## Limits (read before quoting the results)
 
 - **A crossing is a stand-in for runoff.** Roads also drain to streams through storm pipes and outfalls away from the crossings. This project doesn't use WSDOT's stormwater outfall data.
@@ -163,7 +182,7 @@ Outputs: `outputs/terrain_vs_nldi.csv` and `outputs/terrain_watersheds.geojson`;
 
 ## Tests
 
-`pytest -v` runs 76 tests on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
+`pytest -v` runs 78 tests, plus 4 Rust tests (`cargo test`) on small made-up data with known answers. They run automatically on GitHub Actions for every push. They cover:
 
 - Breaking road lines at milepost gaps
 - Finding crossings, and finding none where a stream passes through a gap
@@ -179,6 +198,7 @@ Outputs: `outputs/terrain_vs_nldi.csv` and `outputs/terrain_watersheds.geojson`;
 - Watershed impervious cover: band edges, skipping no-data pixels, eo-toolkit patch areas against a pixel count, choosing between two rasters, leaving out name mismatches, and the outline check
 - Cloud-Optimized GeoTIFFs and STAC: lossless conversion, overviews that never invent values, catalog dates and footprints, skipping sidecar files
 - Terrain: filling pits and flats, flow directions and accumulation on a made-up valley, a made-up highway embankment that cuts off the watershed until the stream is burned through it, and both snapping rules
+- Rust pit filler: gives exactly the same answer as the Python version
 
 I broke each of 21 rules on purpose to confirm a test fails. Two broken rules slipped through at first, own-route mileposts and the 200 m limit, so I strengthened those tests until they caught them. The tests also found two crashes: a route with no coho streams, and a run where no crossing matched a barrier.
 
@@ -193,6 +213,8 @@ I broke each of 21 rules on purpose to confirm a test fails. Two broken rules sl
 | `coho_barriers.py` | Matches crossings to fish passage barriers; lists "fix both" candidates |
 | `coho_basins.py` | Measures impervious cover in each crossing's watershed; ranks by band, then traffic |
 | `cloud_native.py` | Converts NLCD rasters to Cloud-Optimized GeoTIFFs and builds a STAC catalog |
+| `rust/pitfill/` | Rust port of the pit-filling step |
+| `rust_fill.py` | Checks that the Rust and Python pit fillers agree and times both |
 | `terrain.py` | Draws watersheds from 3DEP elevation on AWS and compares them with NLDI |
 | `map.html` | Interactive map of the crossings and their watersheds, shaded by paved share |
 | `nldi_check.py` | Diagnostic: prints raw USGS NLDI answers for one crossing |

@@ -11,3 +11,4 @@ outputs/_patches_*.geojson
 cloud/cogs/
 outputs/terrain/
 outputs/flowlines/
+rust/pitfill/target/
