@@ -101,3 +101,29 @@ def test_find_nlcd_skips_sidecar_files_and_filters_years(tmp_path):
     (tmp_path / "Annual_NLCD_FctImp_2025_notes.txt").write_text("not a raster")
     assert cn.find_nlcd([tmp_path]) == sorted(tmp_path.glob("Annual_NLCD_FctImp_*_CU_C1V2_*.tiff"))
     assert cn.find_nlcd([tmp_path], years={2025}) == [keep]
+
+
+def test_summarize_catalog_counts_items_per_year(tmp_path):
+    cogs = []
+    for year, tile in ((1985, "aaaa1111"), (1985, "bbbb2222"), (1990, "aaaa1111")):
+        src = fake_nlcd(tmp_path, year, tile=tile)
+        cogs.append(cn.make_cog(src, tmp_path / "cogs" / src.name.replace(".tiff", ".tif")))
+    cn.build_catalog(cogs, tmp_path / "stac")
+    assert cn.summarize_catalog(tmp_path / "stac" / "collection.json") == {1985: 2, 1990: 1}
+
+
+def test_validate_reports_schema_problems(tmp_path, monkeypatch):
+    src = fake_nlcd(tmp_path, 2025)
+    cog = cn.make_cog(src, tmp_path / "cogs" / src.name.replace(".tiff", ".tif"))
+    cn.build_catalog([cog], tmp_path / "stac")
+
+    # offline stand-in for the schema check: fail one item, pass the collection
+    def fake_validate(self, *args, **kwargs):
+        if isinstance(self, cn.pystac.Item):
+            raise cn.pystac.errors.STACValidationError("bad bbox")
+        return []
+
+    monkeypatch.setattr(cn.pystac.STACObject, "validate", fake_validate)
+    checked, problems = cn.validate_catalog(tmp_path / "stac" / "collection.json")
+    assert checked == 2
+    assert len(problems) == 1 and "bad bbox" in problems[0]

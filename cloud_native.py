@@ -8,6 +8,7 @@ JSON files that describe each raster (where, when, what), so people and tools ca
 Run (from the repo folder):
     python cloud_native.py cog data\\nlcd data\\nlcd_north --out cloud\\cogs --years 2025
     python cloud_native.py stac cloud\\cogs --out cloud\\stac
+    python cloud_native.py validate cloud\\stac\\collection.json
 """
 
 import argparse
@@ -139,6 +140,34 @@ def build_catalog(cog_paths, out_dir):
     return collection
 
 
+def validate_catalog(collection_path):
+    """Check every object in a STAC catalog against the official STAC JSON schemas.
+
+    Returns (number of objects checked, list of problems). Needs internet the first time,
+    because pystac downloads the schemas from stacspec.org and caches them.
+    """
+    collection = pystac.read_file(str(collection_path))
+    problems = []
+    checked = 0
+    for obj in [collection, *collection.get_items(recursive=True)]:
+        try:
+            obj.validate()
+        except pystac.errors.STACValidationError as exc:
+            problems.append(f"{obj.id}: {exc}")
+        checked += 1
+    return checked, problems
+
+
+def summarize_catalog(collection_path):
+    """Count items per year, so gaps in a time series are easy to spot."""
+    collection = pystac.read_file(str(collection_path))
+    years = {}
+    for item in collection.get_items(recursive=True):
+        year = item.common_metadata.start_datetime.year
+        years[year] = years.get(year, 0) + 1
+    return dict(sorted(years.items()))
+
+
 def find_nlcd(folders, years=None):
     """List the NLCD rasters in `folders`, optionally only for some years.
 
@@ -165,13 +194,31 @@ def main(argv=None):
     stac = sub.add_parser("stac", help="build a STAC catalog for a folder of COGs")
     stac.add_argument("folder")
     stac.add_argument("--out", default="cloud/stac")
+    check = sub.add_parser("validate", help="check a STAC catalog against the official schemas")
+    check.add_argument("collection", help="path to collection.json")
     args = parser.parse_args(argv)
+
+    if args.command == "validate":
+        per_year = summarize_catalog(args.collection)
+        print(f"{sum(per_year.values())} item(s) across {len(per_year)} year(s): "
+              f"{min(per_year)}-{max(per_year)}")
+        missing = [y for y in range(min(per_year), max(per_year) + 1) if y not in per_year]
+        print("Years missing:", missing or "none")
+        checked, problems = validate_catalog(args.collection)
+        print(f"Checked {checked} STAC object(s) against the official schemas: "
+              f"{'all valid' if not problems else str(len(problems)) + ' problem(s)'}")
+        for problem in problems[:10]:
+            print("  ", problem)
+        return
 
     if args.command == "cog":
         sources = find_nlcd(args.folders, set(args.years) if args.years else None)
         print(f"Converting {len(sources)} file(s) to COG...")
         for src in sources:
             dst = Path(args.out) / src.name.replace(".tiff", ".tif")
+            if dst.exists() and is_valid_cog(dst)[0]:
+                print(f"  {dst.name}: already a valid COG, skipped")
+                continue
             make_cog(src, dst)
             valid, errors, _ = is_valid_cog(dst)
             mb_in, mb_out = src.stat().st_size / 1e6, dst.stat().st_size / 1e6

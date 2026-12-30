@@ -9,3 +9,4 @@ pyproj
 eo-toolkit @ git+https://github.com/leotrek/eo-toolkit
 rio-cogeo
 pystac
+jsonschema
