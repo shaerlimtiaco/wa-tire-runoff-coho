@@ -33,7 +33,7 @@ from rasterio.features import rasterize, shapes
 from rasterio.merge import merge
 from rasterio.transform import rowcol
 from rasterio.warp import calculate_default_transform, reproject, transform_geom
-from shapely.geometry import mapping, shape
+from shapely.geometry import Point, mapping, shape
 from shapely.ops import unary_union
 
 OUT = Path("outputs")
@@ -278,11 +278,20 @@ def delineate(lon, lat, nldi_utm, flowlines_utm=(), buffer_m=1000, burn_depth=20
     receivers = d8_receivers(filled)
     acc = flow_accumulation(filled, receivers)
     x, y = Transformer.from_crs("EPSG:4326", UTM, always_xy=True).transform(lon, lat)
-    row, col = rowcol(transform, x, y)
-    row, col = snap_to_flow(acc, int(row), int(col), radius_cells=snap_cells,
+    row0, col0 = rowcol(transform, x, y)
+    row, col = snap_to_flow(acc, int(row0), int(col0), radius_cells=snap_cells,
                             stream_mask=streams if streams.any() else None)
     shed = mask_to_polygon(catchment(filled, receivers, row, col), transform)
-    return shed, dem, transform
+    lines = list(flowlines_utm)
+    diagnostics = {
+        # how far the crossing point sits from the nearest mapped stream line
+        "nearest_stream_m": round(min(g.distance(Point(x, y)) for g in lines), 1) if lines else float("nan"),
+        # how far snapping moved it, and whether it landed on a burned stream cell
+        "snap_m": round(math.hypot(row - row0, col - col0) * CELL, 1),
+        "snapped_on_stream": bool(streams[row, col]),
+        "upstream_cells": int(acc[row, col]),
+    }
+    return shed, dem, transform, diagnostics
 
 
 def main(argv=None):
@@ -299,15 +308,16 @@ def main(argv=None):
         lines = [] if args.no_burn else [
             shape(transform_geom("EPSG:4326", UTM, f["geometry"]))
             for f in upstream_flowlines(crossing["comid"])["features"]]
-        shed, dem, _transform = delineate(crossing["lon"], crossing["lat"], nldi, lines)
+        shed, dem, _transform, diag = delineate(crossing["lon"], crossing["lat"], nldi, lines)
         result = {"stream": crossing["stream"], "comid": int(crossing["comid"]), "burned": not args.no_burn,
-                  "stream_lines": len(lines), **compare(shed, nldi),
+                  "stream_lines": len(lines), **compare(shed, nldi), **diag,
                   "dem_cells": int(np.isfinite(dem).sum()), "seconds": round(time.perf_counter() - start, 1)}
         rows.append(result)
         features.append({"type": "Feature", "properties": result,
                          "geometry": transform_geom(UTM, "EPSG:4326", mapping(shed))})
         print(f"  {result['stream']}: DEM {result['dem_km2']:.2f} km2 vs NLDI {result['nldi_km2']:.2f} km2, "
-              f"overlap {result['overlap_iou']:.2f} ({result['seconds']} s)")
+              f"overlap {result['overlap_iou']:.2f} | crossing {result['nearest_stream_m']} m from mapped stream, "
+              f"snapped {result['snap_m']} m, on stream: {result['snapped_on_stream']} ({result['seconds']} s)")
     table = pd.DataFrame(rows)
     suffix = "_noburn" if args.no_burn else ""
     table.to_csv(OUT / f"terrain_vs_nldi{suffix}.csv", index=False)
