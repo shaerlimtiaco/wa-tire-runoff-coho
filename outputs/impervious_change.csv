@@ -1,0 +1,174 @@
+comid,stream,first_year,last_year,pct_first,pct_last,change_pts,band_first,band_last,min_coverage,year_reached_10,year_reached_25,rank
+23981639,Wapato Creek,1985,2025,24.44,36.61,12.17,impacted (10-25%),non-supporting (25%+),1.0,1985,1988,1
+947110188,Hylebos Creek,1985,2025,25.16,40.8,15.64,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,2
+23990595,West Hylebos Creek,1985,2025,28.75,42.88,14.13,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,3
+24538126,North Creek,1985,2025,33.25,47.14,13.89,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,4
+24538338,Richards Creek,1985,2025,39.14,42.69,3.55,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,5
+24538226,Juanita Creek,1985,2025,36.67,41.26,4.58,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,6
+23977876,Black River,1985,2025,40.7,51.4,10.7,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,7
+947110202,McAleer Creek,1985,2025,42.94,45.84,2.9,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,8
+24538132,Swamp Creek,1985,2025,28.59,46.01,17.41,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,9
+24538350,Sunset Creek,1985,2025,40.14,45.37,5.23,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,10
+24538362,Coal Creek,1985,2025,18.62,25.54,6.92,impacted (10-25%),non-supporting (25%+),1.0,1985,2005,11
+23989483,Clover Creek,1985,2025,17.43,30.98,13.55,impacted (10-25%),non-supporting (25%+),1.0,1985,2004,12
+23977848,Mill Creek,1985,2025,29.15,42.42,13.27,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,13
+23977886,Unnamed stream [1222243474300],1985,2025,25.37,37.12,11.75,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,14
+23978422,Unnamed stream [1222276474614],1985,2025,39.54,49.3,9.76,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,15
+23989405,Woodland Creek,1985,2025,17.84,31.4,13.56,impacted (10-25%),non-supporting (25%+),1.0,1985,2005,16
+24538368,Lewis Creek,1985,2025,8.81,29.07,20.26,sensitive (<10%),non-supporting (25%+),1.0,1990,1998,17
+24538120,North Creek,1985,2025,24.81,42.09,17.28,impacted (10-25%),non-supporting (25%+),1.0,1985,1987,18
+23977932,Unnamed stream [1222362474538],1985,2025,33.24,44.94,11.71,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,19
+23977906,Spring Brook Creek,1985,2025,43.8,68.55,24.75,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,20
+24538328,Unnamed stream [1221528476243],1985,2025,33.71,36.86,3.15,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,21
+23981645,Unnamed stream [1222433472117],1985,2025,20.85,35.8,14.95,impacted (10-25%),non-supporting (25%+),1.0,1985,1998,22
+23990693,Unnamed stream [1224084471341],1985,2025,22.68,31.48,8.8,impacted (10-25%),non-supporting (25%+),1.0,1985,1994,23
+24270762,Unnamed stream [1223414484280],1985,2025,50.27,56.4,6.13,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,24
+23990351,Unnamed stream [1226571475290],1985,2025,4.69,25.06,20.37,sensitive (<10%),non-supporting (25%+),1.0,1996,2025,25
+23977850,Mill Creek,1985,2025,21.09,28.43,7.34,impacted (10-25%),non-supporting (25%+),1.0,1985,2004,26
+23977966,Unnamed stream [1221580473166],1985,2025,17.12,33.56,16.44,impacted (10-25%),non-supporting (25%+),1.0,1985,2002,27
+23990335,Unnamed stream [1226551475388],1985,2025,14.71,26.8,12.09,impacted (10-25%),non-supporting (25%+),1.0,1985,1999,28
+23977958,Jenkins Creek,1985,2025,13.41,25.29,11.88,impacted (10-25%),non-supporting (25%+),1.0,1985,2019,29
+24538648,Lyon Creek,1985,2025,40.31,42.6,2.3,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,30
+24538128,Swamp Creek,1985,2025,31.77,45.35,13.57,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,31
+23989491,Clover Creek,1985,2025,15.44,35.55,20.11,impacted (10-25%),non-supporting (25%+),1.0,1985,2002,32
+23977942,Unnamed stream [1221580473166],1985,2025,24.94,41.49,16.56,impacted (10-25%),non-supporting (25%+),1.0,1985,1987,33
+24538444,Madsen Creek,1985,2025,25.06,33.02,7.96,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,34
+24538264,Maple Leave Creek,1985,2025,52.64,53.37,0.73,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,35
+23981655,Clarks Creek,1985,2025,24.35,37.07,12.73,impacted (10-25%),non-supporting (25%+),1.0,1985,1989,36
+947110189,Wapato Creek,1985,2025,26.66,41.59,14.93,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,37
+23977938,Unnamed stream [1222643473766],1985,2025,25.11,32.86,7.75,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,38
+23990585,West Hylebos Creek,1985,2025,31.11,46.8,15.69,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,39
+24538206,Unnamed stream [1222914477639],1985,2025,36.86,38.2,1.34,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,40
+23990551,Joes Creek,1985,2025,34.43,43.7,9.26,non-supporting (25%+),non-supporting (25%+),1.0,1985,1985,41
+24538384,May Creek,1985,2025,11.28,18.9,7.62,impacted (10-25%),impacted (10-25%),1.0,1985,,42
+24279262,Quilceda Creek,1985,2025,11.04,21.31,10.27,impacted (10-25%),impacted (10-25%),1.0,1985,,43
+24279244,West Fork Quilceda Creek,1985,2025,9.04,17.36,8.33,sensitive (<10%),impacted (10-25%),1.0,1994,,44
+24274919,Portage Creek,1985,2025,8.92,21.79,12.86,sensitive (<10%),impacted (10-25%),1.0,1989,,45
+24275155,Unnamed stream [1222226482294],1985,2025,9.4,12.89,3.49,sensitive (<10%),impacted (10-25%),1.0,1995,,46
+24534446,Squalicum Creek,1985,2025,5.26,10.87,5.61,sensitive (<10%),impacted (10-25%),1.0,2006,,47
+23990341,Unnamed stream [1226919475271],1985,2025,3.73,15.93,12.2,sensitive (<10%),impacted (10-25%),1.0,2022,,48
+23850931,Dillenbaugh Creek,1985,2025,7.84,12.1,4.26,sensitive (<10%),impacted (10-25%),1.0,2002,,49
+23990329,Anderson Creek,1985,2025,1.58,17.27,15.68,sensitive (<10%),impacted (10-25%),1.0,2010,,50
+23989193,Unnamed stream [1226264474448],1985,2025,8.53,12.6,4.06,sensitive (<10%),impacted (10-25%),1.0,1996,,51
+23977806,Unnamed stream [1221661473108],1985,2025,9.2,17.03,7.83,sensitive (<10%),impacted (10-25%),1.0,1991,,52
+23977812,Big Soos Creek,1985,2025,12.82,19.57,6.75,impacted (10-25%),impacted (10-25%),1.0,1985,,53
+24538210,Bear Creek,1985,2025,16.06,24.52,8.46,impacted (10-25%),impacted (10-25%),1.0,1985,,54
+24534726,Unnamed stream [1224896487744],1985,2025,7.11,17.08,9.97,sensitive (<10%),impacted (10-25%),1.0,1992,,55
+24534392,Padden Creek,1985,2025,5.32,10.55,5.23,sensitive (<10%),impacted (10-25%),1.0,2010,,56
+23956982,Silver Creek,1985,2025,7.81,16.06,8.25,sensitive (<10%),impacted (10-25%),1.0,1996,,57
+23990361,Blackjack Creek,1985,2025,7.06,14.64,7.58,sensitive (<10%),impacted (10-25%),1.0,1996,,58
+24279890,Unnamed stream [1221287479656],1985,2025,7.82,11.53,3.71,sensitive (<10%),impacted (10-25%),1.0,2006,,59
+24538102,Bear Creek,1985,2025,10.78,16.61,5.83,impacted (10-25%),impacted (10-25%),1.0,1985,,60
+23956744,Unnamed stream [1225676488653],1985,2025,9.18,23.47,14.28,sensitive (<10%),impacted (10-25%),1.0,1991,,61
+24538476,Unnamed stream [1220454474249],1985,2025,8.03,11.3,3.27,sensitive (<10%),impacted (10-25%),1.0,2005,,62
+24538318,Evans Creek,1985,2025,10.45,17.46,7.01,impacted (10-25%),impacted (10-25%),1.0,1985,,63
+24279572,Anderson Creek,1985,2025,8.95,16.75,7.81,sensitive (<10%),impacted (10-25%),1.0,1989,,64
+23977814,Big Soos Creek,1985,2025,16.56,24.01,7.45,impacted (10-25%),impacted (10-25%),1.0,1985,,65
+24279676,Unnamed stream [1220272478730],1985,2025,11.86,21.01,9.15,impacted (10-25%),impacted (10-25%),1.0,1985,,66
+23977824,Little Soos Creek,1985,2025,7.9,12.88,4.97,sensitive (<10%),impacted (10-25%),1.0,2002,,67
+24279478,Unnamed stream [1220728479386],1985,2025,13.37,15.21,1.84,impacted (10-25%),impacted (10-25%),1.0,1985,,68
+24279502,Unnamed stream [1220728479386],1985,2025,11.45,15.25,3.8,impacted (10-25%),impacted (10-25%),1.0,1985,,69
+23990451,Goodnough Creek,1985,2025,9.04,19.07,10.03,sensitive (<10%),impacted (10-25%),1.0,1990,,70
+23964111,Wagleys Creek,1985,2025,3.65,10.84,7.19,sensitive (<10%),impacted (10-25%),1.0,2021,,71
+23981689,Unnamed stream [1222144471639],1985,2025,10.91,24.13,13.22,impacted (10-25%),impacted (10-25%),1.0,1985,,72
+24538320,Unnamed stream [1220502476511],1985,2025,7.21,18.3,11.09,sensitive (<10%),impacted (10-25%),1.0,2001,,73
+24538324,Evans Creek,1985,2025,10.31,14.98,4.67,impacted (10-25%),impacted (10-25%),1.0,1985,,74
+24538408,May Creek,1985,2025,7.38,13.29,5.92,sensitive (<10%),impacted (10-25%),1.0,1997,,75
+24282470,Muck Creek,1985,2025,6.26,12.91,6.65,sensitive (<10%),impacted (10-25%),1.0,2002,,76
+23989445,McAllister Creek,1985,2025,4.1,8.88,4.78,sensitive (<10%),sensitive (<10%),1.0,,,77
+24538080,Issaquah Creek,1985,2025,3.92,5.88,1.97,sensitive (<10%),sensitive (<10%),1.0,,,78
+24538376,Tibbetts Creek,1985,2025,4.77,9.27,4.5,sensitive (<10%),sensitive (<10%),1.0,,,79
+24274831,Pilchuck Creek,1985,2025,0.79,1.55,0.76,sensitive (<10%),sensitive (<10%),1.0,,,80
+23851003,Salzer Creek,1985,2025,2.86,3.74,0.88,sensitive (<10%),sensitive (<10%),1.0,,,81
+24538142,East Fork Issaquah Creek,1985,2025,4.39,8.7,4.31,sensitive (<10%),sensitive (<10%),1.0,,,82
+23851161,Allen Creek,1985,2025,3.16,4.15,0.99,sensitive (<10%),sensitive (<10%),1.0,,,83
+23851157,Blooms Ditch,1985,2025,1.56,3.01,1.45,sensitive (<10%),sensitive (<10%),1.0,,,84
+23850999,Salmon Creek,1985,2025,4.05,9.73,5.69,sensitive (<10%),sensitive (<10%),1.0,,,85
+24538144,Unnamed stream [1219753475325],1985,2025,3.94,6.15,2.21,sensitive (<10%),sensitive (<10%),1.0,,,86
+24275065,Freedom Creek,1985,2025,4.99,5.8,0.81,sensitive (<10%),sensitive (<10%),1.0,,,87
+24271024,Fisher Creek,1985,2025,1.2,2.2,1.0,sensitive (<10%),sensitive (<10%),1.0,,,88
+24270158,Hill Ditch,1985,2025,1.66,3.38,1.72,sensitive (<10%),sensitive (<10%),1.0,,,89
+24534406,Whatcom Creek,1985,2025,4.93,6.83,1.9,sensitive (<10%),sensitive (<10%),1.0,,,90
+23850805,Scatter Creek,1985,2025,2.0,3.16,1.15,sensitive (<10%),sensitive (<10%),1.0,,,91
+23850823,Beaver Creek,1985,2025,1.78,3.15,1.37,sensitive (<10%),sensitive (<10%),1.0,,,92
+23971357,Soderman Creek,1985,2025,2.12,2.42,0.3,sensitive (<10%),sensitive (<10%),1.0,,,93
+23970219,Raging River,1985,2025,1.08,1.36,0.28,sensitive (<10%),sensitive (<10%),1.0,,,94
+23850933,Dillenbaugh Creek,1985,2025,1.53,5.29,3.76,sensitive (<10%),sensitive (<10%),1.0,,,95
+24270162,Unnamed stream [1223481483393],1985,2025,1.28,3.22,1.94,sensitive (<10%),sensitive (<10%),1.0,,,96
+24534448,Unnamed stream [1224677487756],1985,2025,4.67,9.95,5.29,sensitive (<10%),sensitive (<10%),1.0,,,97
+23990437,Purdy Creek,1985,2025,6.35,9.05,2.7,sensitive (<10%),sensitive (<10%),1.0,,,98
+23851949,Unnamed stream [1228977465919],1985,2025,6.44,7.73,1.3,sensitive (<10%),sensitive (<10%),1.0,,,99
+24534322,Unnamed stream [1223383485829],1985,2025,2.03,2.89,0.86,sensitive (<10%),sensitive (<10%),1.0,,,100
+24534330,Friday Creek,1985,2025,1.78,2.25,0.47,sensitive (<10%),sensitive (<10%),1.0,,,101
+24249120,Lacamas Creek,1985,2025,1.22,2.22,1.01,sensitive (<10%),sensitive (<10%),1.0,,,102
+24538468,Unnamed stream [1220114474205],1985,2025,5.83,8.32,2.48,sensitive (<10%),sensitive (<10%),1.0,,,103
+24126219,Big Creek,1985,2025,0.22,0.29,0.07,sensitive (<10%),sensitive (<10%),0.965,,,104
+23989103,Gorst Creek,1985,2025,3.34,6.15,2.8,sensitive (<10%),sensitive (<10%),1.0,,,105
+24279570,Unnamed stream [1220631478214],1985,2025,5.68,9.08,3.4,sensitive (<10%),sensitive (<10%),1.0,,,106
+24279564,Unnamed stream [1220200478332],1985,2025,1.97,4.44,2.47,sensitive (<10%),sensitive (<10%),1.0,,,107
+24538098,Carey Creek,1985,2025,1.8,3.3,1.5,sensitive (<10%),sensitive (<10%),1.0,,,108
+24279156,French Creek,1985,2025,3.01,6.47,3.46,sensitive (<10%),sensitive (<10%),1.0,,,109
+24279514,Unnamed stream [1220722479272],1985,2025,6.43,9.62,3.19,sensitive (<10%),sensitive (<10%),1.0,,,110
+24538152,Unnamed stream [1219609474372],1985,2025,0.97,1.49,0.52,sensitive (<10%),sensitive (<10%),1.0,,,111
+24538446,Unnamed stream [1219496474581],1985,2025,0.74,0.77,0.03,sensitive (<10%),sensitive (<10%),1.0,,,112
+23971447,Deep Creek,1985,2025,0.4,0.42,0.02,sensitive (<10%),sensitive (<10%),1.0,,,113
+23970229,Raging River,1985,2025,0.16,0.38,0.21,sensitive (<10%),sensitive (<10%),1.0,,,114
+23971377,Lake Creek,1985,2025,4.88,6.4,1.52,sensitive (<10%),sensitive (<10%),1.0,,,115
+23963771,Woods Creek,1985,2025,1.35,3.01,1.66,sensitive (<10%),sensitive (<10%),1.0,,,116
+23964777,Unnamed stream [1219453478558],1985,2025,3.99,7.91,3.92,sensitive (<10%),sensitive (<10%),1.0,,,117
+23964125,Unnamed stream [1219143478449],1985,2025,2.56,5.75,3.19,sensitive (<10%),sensitive (<10%),1.0,,,118
+24534568,Dakota Creek,1985,2025,1.82,3.1,1.28,sensitive (<10%),sensitive (<10%),0.99,,,119
+24538406,Unnamed stream [1220868475084],1985,2025,2.4,3.24,0.84,sensitive (<10%),sensitive (<10%),1.0,,,120
+24538398,Tibbetts Creek,1985,2025,1.61,1.74,0.14,sensitive (<10%),sensitive (<10%),1.0,,,121
+23989199,Minter Creek,1985,2025,3.96,7.53,3.56,sensitive (<10%),sensitive (<10%),1.0,,,122
+24287462,Unnamed stream [1226925478681],1985,2025,0.68,1.28,0.61,sensitive (<10%),sensitive (<10%),1.0,,,123
+23977964,Ravensdale Creek,1985,2025,1.54,4.4,2.86,sensitive (<10%),sensitive (<10%),1.0,,,124
+23970909,Patterson Creek,1985,2025,2.83,7.18,4.35,sensitive (<10%),sensitive (<10%),1.0,,,125
+23963659,Wallace River,1985,2025,0.7,1.25,0.55,sensitive (<10%),sensitive (<10%),1.0,,,126
+23990165,Unnamed stream [1225355478069],1985,2025,3.44,9.1,5.65,sensitive (<10%),sensitive (<10%),1.0,,,127
+23989027,Unnamed stream [1225578477701],1985,2025,1.07,3.28,2.2,sensitive (<10%),sensitive (<10%),1.0,,,128
+23970917,Unnamed stream [1220002478025],1985,2025,3.5,5.03,1.53,sensitive (<10%),sensitive (<10%),1.0,,,129
+23981643,Unnamed stream [1221140472305],1985,2025,2.8,4.56,1.76,sensitive (<10%),sensitive (<10%),1.0,,,130
+23981649,Unnamed stream [1221141472295],1985,2025,3.12,4.11,0.99,sensitive (<10%),sensitive (<10%),1.0,,,131
+23977822,Rock Creek,1985,2025,2.63,6.33,3.7,sensitive (<10%),sensitive (<10%),1.0,,,132
+23971211,Unnamed stream [1218716475666],1985,2025,1.12,2.48,1.37,sensitive (<10%),sensitive (<10%),1.0,,,133
+23971231,Unnamed stream [1218617475579],1985,2025,3.72,4.63,0.91,sensitive (<10%),sensitive (<10%),1.0,,,134
+23970653,Tokul Creek,1985,2025,0.52,0.65,0.14,sensitive (<10%),sensitive (<10%),1.0,,,135
+23977664,Newaukum Creek,1985,2025,5.95,8.42,2.48,sensitive (<10%),sensitive (<10%),1.0,,,136
+23980763,South Prairie Creek,1985,2025,1.28,2.56,1.29,sensitive (<10%),sensitive (<10%),1.0,,,137
+23970867,Harris Creek,1985,2025,2.66,4.2,1.53,sensitive (<10%),sensitive (<10%),1.0,,,138
+23971077,Essency Creek,1985,2025,4.54,5.83,1.28,sensitive (<10%),sensitive (<10%),1.0,,,139
+24282506,South Creek,1985,2025,2.38,4.95,2.57,sensitive (<10%),sensitive (<10%),1.0,,,140
+23970839,Cherry Creek,1985,2025,0.71,1.93,1.22,sensitive (<10%),sensitive (<10%),1.0,,,141
+23970935,Unnamed stream [1219658477804],1985,2025,0.68,1.22,0.54,sensitive (<10%),sensitive (<10%),1.0,,,142
+23970923,Peoples Creek,1985,2025,1.04,2.12,1.08,sensitive (<10%),sensitive (<10%),1.0,,,143
+23980615,Carbon River,1985,2025,0.21,0.5,0.29,sensitive (<10%),sensitive (<10%),1.0,,,144
+24282494,South Creek,1985,2025,2.15,4.72,2.57,sensitive (<10%),sensitive (<10%),1.0,,,145
+23980585,Voight Creek,1985,2025,0.31,1.29,0.97,sensitive (<10%),sensitive (<10%),1.0,,,146
+23982307,Unnamed stream [1221759470874],1985,2025,3.37,8.13,4.77,sensitive (<10%),sensitive (<10%),1.0,,,147
+24282290,Ohop Valley Creek,1985,2025,0.69,1.53,0.84,sensitive (<10%),sensitive (<10%),1.0,,,148
+23971805,Unnamed stream [1218940475749],1985,2025,1.09,1.88,0.79,sensitive (<10%),sensitive (<10%),1.0,,,149
+23970689,Griffin Creek,1985,2025,0.21,0.41,0.2,sensitive (<10%),sensitive (<10%),1.0,,,150
+23970905,Patterson Creek,1985,2025,1.99,7.51,5.52,sensitive (<10%),sensitive (<10%),1.0,,,151
+23971197,Unnamed stream [1219246475782],1985,2025,1.43,2.81,1.38,sensitive (<10%),sensitive (<10%),1.0,,,152
+24282334,Tanwax Creek,1985,2025,1.16,2.67,1.51,sensitive (<10%),sensitive (<10%),1.0,,,153
+24287326,Unnamed stream [1225787478120],1985,2025,1.99,5.15,3.16,sensitive (<10%),sensitive (<10%),1.0,,,154
+23963025,Proctor Creek,1985,2025,0.25,0.68,0.43,sensitive (<10%),sensitive (<10%),1.0,,,155
+23964389,Unnamed stream [1214455477445],1985,2025,0.15,0.2,0.05,sensitive (<10%),sensitive (<10%),1.0,,,156
+23963441,Barclay Creek,1985,2025,0.03,0.03,0.0,sensitive (<10%),sensitive (<10%),1.0,,,157
+23964465,Anthracite Creek,1985,2025,0.94,0.94,-0.0,sensitive (<10%),sensitive (<10%),1.0,,,158
+23980769,Wilkeson Creek,1985,2025,0.7,1.57,0.87,sensitive (<10%),sensitive (<10%),1.0,,,159
+23980777,South Prairie Creek,1985,2025,0.23,0.53,0.3,sensitive (<10%),sensitive (<10%),1.0,,,160
+23989247,Coulter Creek,1985,2025,0.41,0.93,0.53,sensitive (<10%),sensitive (<10%),1.0,,,161
+23989231,Rocky Creek,1985,2025,1.44,3.07,1.63,sensitive (<10%),sensitive (<10%),1.0,,,162
+24282328,Tanwax Creek,1985,2025,0.82,2.32,1.49,sensitive (<10%),sensitive (<10%),1.0,,,163
+24249074,Tilton River,1985,2025,0.27,0.33,0.06,sensitive (<10%),sensitive (<10%),1.0,,,164
+24282268,Mashel River,1985,2025,0.44,0.89,0.45,sensitive (<10%),sensitive (<10%),1.0,,,165
+23981709,Scatter Creek,1985,2025,0.12,0.47,0.35,sensitive (<10%),sensitive (<10%),1.0,,,166
+23981717,West Twin Creek,1985,2025,0.05,0.31,0.26,sensitive (<10%),sensitive (<10%),1.0,,,167
+23981719,East Twin Creek,1985,2025,0.36,0.69,0.34,sensitive (<10%),sensitive (<10%),1.0,,,168
+23981157,Greenwater River,1985,2025,0.4,0.37,-0.03,sensitive (<10%),sensitive (<10%),1.0,,,169
+23981847,Boundary Creek,1985,2025,0.77,0.76,-0.01,sensitive (<10%),sensitive (<10%),1.0,,,170
+24282270,Little Mashel River,1985,2025,0.28,0.5,0.22,sensitive (<10%),sensitive (<10%),1.0,,,171
+24282278,Mashel River,1985,2025,0.46,0.87,0.41,sensitive (<10%),sensitive (<10%),1.0,,,172
+23980639,Carbon River,1985,2025,0.11,0.2,0.09,sensitive (<10%),sensitive (<10%),1.0,,,173
