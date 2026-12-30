@@ -6,3 +6,6 @@ __pycache__/
 *.tif
 outputs/basins/
 outputs/_patches_*.geojson
+
+# cloud-native copies (large; rebuilt with cloud_native.py)
+cloud/cogs/
