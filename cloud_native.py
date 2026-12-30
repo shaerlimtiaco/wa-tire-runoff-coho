@@ -98,7 +98,7 @@ def item_for_cog(path):
     item.add_asset(
         "data",
         pystac.Asset(
-            href=str(path),
+            href=str(Path(path).resolve()),  # absolute first, so the relative link is computed correctly
             media_type=pystac.MediaType.COG,
             roles=["data"],
             title="Fractional impervious surface (percent, 0-100; values above 100 are no data)",

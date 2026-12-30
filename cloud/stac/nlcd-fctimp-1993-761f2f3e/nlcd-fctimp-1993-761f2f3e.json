@@ -1,0 +1,99 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+  ],
+  "id": "nlcd-fctimp-1993-761f2f3e",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -125.49823641876708,
+          46.685931422854054
+        ],
+        [
+          -120.52821166837302,
+          46.685931422854054
+        ],
+        [
+          -120.52821166837302,
+          49.67888784456363
+        ],
+        [
+          -125.49823641876708,
+          49.67888784456363
+        ],
+        [
+          -125.49823641876708,
+          46.685931422854054
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    -125.49823641876708,
+    46.685931422854054,
+    -120.52821166837302,
+    49.67888784456363
+  ],
+  "properties": {
+    "nlcd:product": "FctImp",
+    "nlcd:download_id": "761f2f3e-2758-4912-85d3-9ed4dbbc9d9b",
+    "start_datetime": "1993-01-01T00:00:00Z",
+    "end_datetime": "1993-12-31T23:59:59Z",
+    "proj:code": null,
+    "proj:wkt2": "PROJCS[\"AEA        WGS84\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4326\"]],PROJECTION[\"Albers_Conic_Equal_Area\"],PARAMETER[\"latitude_of_center\",23],PARAMETER[\"longitude_of_center\",-96],PARAMETER[\"standard_parallel_1\",29.5],PARAMETER[\"standard_parallel_2\",45.5],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]",
+    "proj:shape": [
+      8387,
+      10502
+    ],
+    "proj:transform": [
+      30.0,
+      0.0,
+      -2155185.0,
+      0.0,
+      -30.0,
+      3210105.0
+    ],
+    "proj:bbox": [
+      -2155185.0,
+      2958495.0,
+      -1840125.0,
+      3210105.0
+    ],
+    "datetime": null
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "Annual NLCD Fractional Impervious Surface, Puget Sound coho area"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "Annual NLCD Fractional Impervious Surface, Puget Sound coho area"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "Annual NLCD Fractional Impervious Surface, Puget Sound coho area"
+    }
+  ],
+  "assets": {
+    "data": {
+      "href": "../../cogs/Annual_NLCD_FctImp_1993_CU_C1V2_761f2f3e-2758-4912-85d3-9ed4dbbc9d9b.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Fractional impervious surface (percent, 0-100; values above 100 are no data)",
+      "roles": [
+        "data"
+      ]
+    }
+  },
+  "collection": "nlcd-fctimp-puget-sound"
+}
