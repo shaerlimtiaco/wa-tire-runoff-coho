@@ -13,4 +13,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      # Rust pit filler: its own tests, then a release build so pytest can check it matches Python exactly
+      - run: cargo test --release --manifest-path rust/pitfill/Cargo.toml
+      - run: cargo build --release --manifest-path rust/pitfill/Cargo.toml
       - run: pytest -v
